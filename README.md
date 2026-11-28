@@ -164,6 +164,23 @@ Read the full note: [Crashes and tail risk](docs/notes/crashes-and-tail-risk.md)
 
 Read the full note: [Risk or mispricing?](docs/notes/risk-or-mispricing.md) - 10 charts, 7 tables.
 
+## Day 9: costs and stamp duty
+
+* **Momentum's 6.7% gross premium nets −0.4%** on today's FTSE 350 since 2005, after spreads
+  (4.4%), stamp duty (1.8%) and borrowing (1.0%); without stamp duty it would net +1.3%.
+* **Momentum trades 14 times its capital a year**, short-term reversal 42 times. Reversal loses
+  13.5% a year net.
+* **A 20% exit band** cuts momentum's turnover to 8.6 and nets +0.9%; longer holding periods lose
+  the signal faster than they save costs.
+* **High-low spread estimators read high when clipped**: 0.41% (Abdi-Ranaldo) and 0.81%
+  (Corwin-Schultz) on simulated trades with no spread. Pooling before the square root fixes the
+  bias.
+* **AQR's UK momentum keeps 6.3% of 13.5%** a year when charged the replica's costs.
+
+![Stamp duty](docs/images/tc-stamp.png)
+
+Read the full note: [Costs and stamp duty](docs/notes/costs-and-stamp-duty.md) - 10 charts, 8 tables.
+
 ## Data, honestly
 
 No raw data is in this repository. AQR's, Exeter's and Yahoo's files are theirs to license.
@@ -175,7 +192,7 @@ and SHA-256 in a manifest ([ADR 0001](docs/adr/0001-two-sources-kept-local.md)).
 | [AQR data library](https://www.aqr.com/Insights/Datasets) | value, momentum, market, SMB, HML, HML Devil, UMD, QMJ for the UK and other markets | cite AQR Capital Management, LLC |
 | [Exeter Xfi Centre](https://business-school.exeter.ac.uk/research/centres/xfi/famafrench/) | UK SMB, HML, UMD, market, risk-free rate, 1980–2016 | academic use; cite Gregory, Tharyan and Christidis (2013) |
 | [FRED](https://fred.stlouisfed.org/) | UK three-month interbank rate, GBP/USD | public domain |
-| Yahoo Finance and Wikipedia | today's FTSE 350 daily prices (sampled monthly) and ICB sectors; survivor sample, used comparatively | personal research use |
+| Yahoo Finance and Wikipedia | today's FTSE 350 daily prices (sampled monthly), daily high-low-close reduced to monthly spread estimates, and ICB sectors; survivor sample, used comparatively | personal research use |
 
 The tests and CI never need these files: `tests/conftest.py` writes synthetic data in each
 source's own format. Validation checks that need the real data report SKIP without it.

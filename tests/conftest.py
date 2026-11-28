@@ -188,6 +188,26 @@ def write_data(root: Path, seed: int = 0) -> dict[str, pd.Series]:
             "sector": [industries[i % len(industries)] for i in range(stocks.shape[1])],
         }
     ).to_csv(root / "ftse350_constituents.csv", index=False)
+    true = np.linspace(0.001, 0.02, stocks.shape[1])  # each stock's spread; value traded falls as it widens
+    liq = pd.DataFrame(
+        [
+            {
+                "date": d,
+                "ticker": t,
+                "ar2": true[i] ** 2 + rng.normal(0, 2e-5),
+                "value_gbp": 1e7 / (1 + 100 * true[i]),
+                "days": 21,
+                "pinned": 0.1,
+            }
+            for d in stocks.index
+            for i, t in enumerate(stocks.columns)
+        ]
+    )
+    liq["ar"] = np.sqrt(liq["ar2"].clip(lower=0))
+    liq["cs"] = liq["ar"] * 1.2
+    liq[["date", "ticker", "ar", "ar2", "cs", "value_gbp", "days", "pinned"]].to_csv(
+        root / "yahoo_ftse350_liquidity.csv", index=False
+    )
     return {"fx": fx, "rf_uk": rf_uk, "rf_us": rf_us, **{f"gbp_{c}": s for c, s in sterling.items()}}
 
 

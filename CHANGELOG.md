@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.9.0: Costs and stamp duty (Day 9)
+
+### Added
+
+* `ukfactors.costs`: Abdi-Ranaldo and Corwin-Schultz spread estimators, pooled spreads by
+  liquidity decile with an isotonic fit, simulated quotes, equal-weighted long/short legs with
+  exit bands and holding periods, a trade-level engine for turnover, spread cost, stamp duty and
+  borrowing, break-even multiples and a summary table.
+* `ukfactors.data.yahoo.fetch_liquidity`: monthly liquidity estimates from daily OHLCV, stored
+  locally only; `ukf data fetch` now fetches them.
+* Ten charts, the Day 9 note, ADR 0019.
+* Four validation checks (47 in all) and 8 tests.
+
 ## v0.8.0: Risk or mispricing? (Day 8)
 
 ### Added

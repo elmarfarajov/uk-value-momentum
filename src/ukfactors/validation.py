@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from . import analysis, industry, momentum, stats, survivorship
+from . import costs as tc
 from . import crashes as cr
 from . import lostdecade as ld
 from . import pricing as pr
@@ -683,6 +684,63 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
         gap = float((rebuilt - raw.iloc[:, 1].astype(float)).abs().max())
         return "three-month rate rebuilt in points from the monthly return", "FRED, all months", f"{gap:.1e}", gap < 1e-9
 
+    def spread_recovered() -> Result:
+        sims = []
+        for i in range(8 if fast else 20):
+            q = tc.simulate_quotes(0.01, vol=0.02, days=252, ticks=200, seed=300 + i)
+            sims.append({c: q[c].rename(i) for c in ("high", "low", "close")})
+        hi, lo, cl = (pd.concat([s[c] for s in sims], axis=1) for c in ("high", "low", "close"))
+        s2 = tc.abdi_ranaldo(hi, lo, cl, squared=True)
+        size = pd.DataFrame(1.0, s2.index, s2.columns)
+        est = float(tc.pooled_spread(s2, size, groups=1, window=12).to_numpy()[-1, 0])
+        n = s2.shape[1]
+        return f"true spread 1.00%, {n} stocks, one liquidity group", "12 months pooled", f"{est:.3%}", abs(est - 0.01) < 0.001
+
+    def pooling_unbiased_at_zero() -> Result:
+        q = tc.simulate_quotes(0.0, vol=0.02, days=3000 if fast else 6000, ticks=390, seed=77)
+        f = {c: q[[c]].set_axis(["x"], axis=1) for c in ("high", "low", "close")}
+        s2 = tc.abdi_ranaldo(f["high"], f["low"], f["close"], squared=True)["x"]
+        clipped = float(tc.abdi_ranaldo(f["high"], f["low"], f["close"])["x"].mean())
+        z = float(s2.mean() / (s2.std(ddof=1) / np.sqrt(len(s2))))
+        ok = abs(z) < 3 and clipped > 0.002
+        return (
+            "no spread: pooled s^2 is zero within 3 standard errors; clipped mean is biased up",
+            f"z = {z:.2f}; clipped {clipped:.2%}",
+            "-",
+            ok,
+        )
+
+    def long_short_matches_momentum() -> Result:
+        rng = np.random.default_rng(91)
+        idx = pd.date_range("2000-01-31", periods=120, freq="ME")
+        ret = pd.DataFrame(rng.normal(0.008, 0.08, (120, 60)), idx, [f"s{i}" for i in range(60)])
+        sig = momentum.formation_return(ret, 11, 1)
+        ref = momentum.overlapping(ret, sig, 1).wml
+        wl, ws = tc.legs(sig.shift(-1), 0.1)  # momentum dates a signal by the month it is held
+        net = tc.long_short(wl, ws, ret, ret * 0.0, stamp=0.0, borrow=0.0, warmup=0)
+        both = pd.concat([ref, net.gross], axis=1).dropna()
+        gap = float((both.iloc[:, 0] - both.iloc[:, 1]).abs().max())
+        return "gross long/short return = momentum's decile WML", f"{len(both)} months, 60 stocks", f"{gap:.1e}", gap < 1e-12
+
+    def buy_and_hold_trades_nothing() -> Result:
+        rng = np.random.default_rng(92)
+        idx = pd.date_range("2000-01-31", periods=60, freq="ME")
+        ret = pd.DataFrame(rng.normal(0.01, 0.06, (60, 5)), idx)
+        w = (1 + ret).cumprod()
+        w = w.div(w.sum(axis=1), axis=0)  # each month's target is last month's weights grown by this month's returns
+        leg = tc.run_leg(w, ret, ret * 0.0 + 0.01)
+        after = float(leg.traded.iloc[2:].abs().max())
+        net = tc.long_short(w, w * 0.0, ret, ret * 0.0 + 0.01, borrow=0.0, warmup=0)
+        ident = float((net.net - (net.gross - net.spread - net.stamp)).abs().max())
+        first_stamp = float(net.stamp.iloc[0])
+        ok = after < 1e-12 and ident < 1e-15 and abs(first_stamp - 0.005) < 1e-12
+        return (
+            "a drifting leg trades only to build; net = gross - costs; duty 0.5% on the first purchase",
+            "5 stocks, 60 months",
+            f"{after:.1e}",
+            ok,
+        )
+
     add("Statistics", "Newey-West t against statsmodels", nw_vs_statsmodels)
     add("Statistics", "Sharpe ratio standard error (Lo 2002)", sharpe_se_monte_carlo)
     add("Statistics", "Stationary bootstrap coverage", bootstrap_coverage)
@@ -726,6 +784,10 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     add("Pricing", "Fama-MacBeth recovers factor means", fama_macbeth_recovers_means)
     add("Pricing", "Exeter's six portfolios rebuild UMD", size_spreads_rebuild_umd)
     add("Pricing", "Macro rates in the right units", macro_units)
+    add("Costs", "Pooled high-low estimator recovers a known spread", spread_recovered)
+    add("Costs", "Pooling is unbiased where clipping is not", pooling_unbiased_at_zero)
+    add("Costs", "Long/short engine reproduces momentum's WML", long_short_matches_momentum)
+    add("Costs", "Buy and hold trades nothing; costs add up", buy_and_hold_trades_nothing)
     return pd.DataFrame([c.__dict__ for c in checks])
 
 
