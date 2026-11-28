@@ -25,6 +25,7 @@ def cmd_data(args: argparse.Namespace) -> None:
         fred.fetch()
         yahoo.fetch_constituents()
         yahoo.fetch_prices()
+        yahoo.fetch_liquidity()
     entries = store.manifest()
     if not entries:
         print(f"nothing stored under {store.data_root()}; run `ukf data fetch`")
