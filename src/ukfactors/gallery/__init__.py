@@ -26,10 +26,12 @@ DAYS: dict[int, str] = {
     6: "Quality and value traps",
     7: "Crashes and tail risk",
     8: "Risk or mispricing?",
+    9: "Costs and stamp duty",
 }
 RAW = ["aqr_vme_monthly.xlsx", "aqr_qmj_monthly.xlsx", "exeter_monthlyfactors.zip", "fred_uk_rate.csv", "fred_gbpusd.csv"]
 GILT = ["fred_gilt_yield.csv"]
 STOCKS = ["yahoo_ftse350_monthly.csv"]
+LIQUIDITY = ["yahoo_ftse350_liquidity.csv"]
 PORTS = [
     f"exeter_{n}.zip"
     for n in ("6ports_size_bm", "6ports_size_mom", "25ports_size_bm", "25ports_size_mom", "10ports_bm", "10ports_size")
@@ -51,10 +53,12 @@ class Item:
 
 S = tuple(RAW + STOCKS)
 P = tuple(RAW + PORTS)
+L = tuple(RAW + STOCKS + LIQUIDITY)
 
 
 def items() -> tuple[Item, ...]:
     from . import anatomy as a
+    from . import costs as tc
     from . import crashes as cr
     from . import deepdive as d
     from . import foundation as f
@@ -961,6 +965,86 @@ def items() -> tuple[Item, ...]:
             rp.rolling,
             8,
             P,
+        ),
+        Item(
+            "tc-spreads.png",
+            "Effective spreads",
+            "Pooled high-low spread estimates by liquidity decile, 2000-2026.",
+            tc.spreads,
+            9,
+            L,
+        ),
+        Item(
+            "tc-estimator.png",
+            "Spread estimators on simulated trades",
+            "Clipped and pooled high-low estimators against the true spread.",
+            tc.estimator,
+            9,
+            (),
+        ),
+        Item(
+            "tc-spread-size.png",
+            "Spreads and liquidity",
+            "Spread by decile of value traded, two estimators.",
+            tc.spread_size,
+            9,
+            L,
+        ),
+        Item(
+            "tc-turnover.png",
+            "Turnover",
+            "Annual turnover of momentum and reversal strategies.",
+            tc.turnover,
+            9,
+            L,
+        ),
+        Item(
+            "tc-cost-stack.png",
+            "From gross to net",
+            "Gross premia, cost components and net premia.",
+            tc.cost_stack,
+            9,
+            L,
+        ),
+        Item(
+            "tc-gross-net.png",
+            "Gross and net growth",
+            "Growth of a pound in each strategy, gross and net.",
+            tc.gross_net,
+            9,
+            L,
+        ),
+        Item(
+            "tc-break-even.png",
+            "Break-even costs",
+            "Net premium as costs are scaled.",
+            tc.break_even,
+            9,
+            L,
+        ),
+        Item(
+            "tc-stamp.png",
+            "Stamp duty",
+            "Net momentum premium against the stamp-duty rate.",
+            tc.stamp,
+            9,
+            L,
+        ),
+        Item(
+            "tc-banding.png",
+            "Trading less",
+            "Exit bands and holding periods: gross, net and turnover.",
+            tc.banding,
+            9,
+            L,
+        ),
+        Item(
+            "tc-published.png",
+            "Published momentum net of costs",
+            "AQR and Exeter UMD less the replica's costs.",
+            tc.published,
+            9,
+            L,
         ),
     )
 

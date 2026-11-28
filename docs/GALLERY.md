@@ -498,3 +498,45 @@ Every chart is rebuilt from source with `ukf gallery` after `ukf data fetch`.
 
 ![Rolling pricing errors](images/rp-rolling.png)
 
+## Day 9: Costs and stamp duty
+
+**Effective spreads** - Pooled high-low spread estimates by liquidity decile, 2000-2026.
+
+![Effective spreads](images/tc-spreads.png)
+
+**Spread estimators on simulated trades** - Clipped and pooled high-low estimators against the true spread.
+
+![Spread estimators on simulated trades](images/tc-estimator.png)
+
+**Spreads and liquidity** - Spread by decile of value traded, two estimators.
+
+![Spreads and liquidity](images/tc-spread-size.png)
+
+**Turnover** - Annual turnover of momentum and reversal strategies.
+
+![Turnover](images/tc-turnover.png)
+
+**From gross to net** - Gross premia, cost components and net premia.
+
+![From gross to net](images/tc-cost-stack.png)
+
+**Gross and net growth** - Growth of a pound in each strategy, gross and net.
+
+![Gross and net growth](images/tc-gross-net.png)
+
+**Break-even costs** - Net premium as costs are scaled.
+
+![Break-even costs](images/tc-break-even.png)
+
+**Stamp duty** - Net momentum premium against the stamp-duty rate.
+
+![Stamp duty](images/tc-stamp.png)
+
+**Trading less** - Exit bands and holding periods: gross, net and turnover.
+
+![Trading less](images/tc-banding.png)
+
+**Published momentum net of costs** - AQR and Exeter UMD less the replica's costs.
+
+![Published momentum net of costs](images/tc-published.png)
+
