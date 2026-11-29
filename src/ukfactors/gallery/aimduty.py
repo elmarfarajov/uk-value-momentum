@@ -201,7 +201,7 @@ def event_study() -> Figure:
     es = _es("lvalue")
     pre = es.loc["2012Q1":"2013Q1", "coef"]
     post = es.loc["2014Q3":"2016Q2", "coef"]
-    early = float(es.loc["2010Q1", "coef"])
+    early = float(es["coef"].iloc[0])  # 2010 Q1, the first quarter
     fig = new_figure(14.5, 6.2)
     title_block(
         fig,
