@@ -814,7 +814,7 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
         donors = pd.DataFrame(f @ load.T + rng.normal(0, 0.05, (96, 30)), index=months)
         w = rng.dirichlet(np.ones(30))
         treated = pd.Series(donors.to_numpy() @ w + rng.normal(0, 0.05, 96), index=months)
-        treated[months > "2014-04-30"] += 0.5
+        treated[months > pd.Timestamp("2014-04-30")] += 0.5
         s = aim.synth(treated, donors, "2013-12", ("2014-05", "2016-04"))
         gap = float(s.gap["2014-05":"2016-04"].mean())
         return (
