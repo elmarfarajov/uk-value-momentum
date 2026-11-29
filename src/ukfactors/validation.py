@@ -741,6 +741,89 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
             ok,
         )
 
+    def fe_vs_statsmodels() -> Result:
+        try:
+            import statsmodels.formula.api as smf
+        except ImportError:
+            return "statsmodels", "not installed", "", None
+        from . import aim
+
+        d = aim.simulate_panel(units=40, months=16, seed=4, missing=0.15)
+        d["x"] = d["aim"] * (d["date"] >= d["date"].iloc[8]) + 0.3 * np.random.default_rng(1).normal(size=len(d))
+        f = aim.twoway(d["y"].to_numpy(), d["x"].to_numpy(), d["ticker"].to_numpy(), d["date"].to_numpy())
+        m = smf.ols("y ~ x + C(ticker) + C(date)", d).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(d["ticker"])[0]})
+        err = max(abs(f.coef[0] - m.params["x"]), abs(f.se[0] - m.bse["x"]))
+        return (
+            "statsmodels OLS with dummies, clustered by company (unbalanced panel)",
+            f"beta {f.coef[0]:.6f}, se {f.se[0]:.6f}",
+            f"{err:.1e}",
+            err < 1e-8,
+        )
+
+    def did_cluster_coverage() -> Result:
+        from . import aim
+
+        reps = 300 if fast else 1000
+        hits, est = 0, []
+        for i in range(reps):
+            d = aim.simulate_panel(units=80, months=24, effect=0.2, rho=0.8, seed=100 + i)
+            post = (d["date"] >= d["date"].iloc[12]).to_numpy(float)
+            f = aim.twoway(d["y"].to_numpy(), post * d["aim"].to_numpy(), d["ticker"].to_numpy(), d["date"].to_numpy())
+            est.append(f.coef[0])
+            hits += abs(f.coef[0] - 0.2) < 1.96 * f.se[0]
+        cover = hits / reps
+        bias = float(np.mean(est)) - 0.2
+        return (
+            "95% clustered interval covers a planted 0.2 with AR(1) errors, rho 0.8",
+            f"coverage {cover:.3f}, bias {bias:+.4f}",
+            f"{abs(cover - 0.95):.3f}",
+            abs(cover - 0.95) < (0.04 if fast else 0.02) and abs(bias) < 0.02,
+        )
+
+    def event_study_identity() -> Result:
+        from . import aim
+
+        d = aim.simulate_panel(units=30, months=24, seed=6)
+        es = aim.event_study(d.rename(columns={"y": "v"}), "v", ref="2010Q4")
+        q = d["date"].dt.to_period("Q")
+        m = d.groupby([q, "aim"])["y"].mean().unstack()
+        gap = m[1.0] - m[0.0]
+        direct = gap - gap.loc[pd.Period("2010Q4", "Q")]  # type: ignore[call-overload]
+        err = float(np.max(np.abs(es["coef"] - direct)))
+        return "difference of group means by quarter, balanced panel", f"{len(es)} quarters", f"{err:.1e}", err < 1e-9
+
+    def synth_exact_donor() -> Result:
+        from . import aim
+
+        rng = np.random.default_rng(7)
+        donors = rng.normal(size=(40, 12)).cumsum(axis=0)
+        treated = 0.6 * donors[:, 2] + 0.4 * donors[:, 9]
+        w = aim.synth_weights(treated, donors)
+        target = np.zeros(12)
+        target[[2, 9]] = [0.6, 0.4]
+        err = float(np.max(np.abs(w - target)))
+        return "weights 0.6 and 0.4 on two of twelve donors", f"{w[2]:.4f}, {w[9]:.4f}", f"{err:.1e}", err < 1e-4
+
+    def synth_planted_effect() -> Result:
+        from . import aim
+
+        rng = np.random.default_rng(8)
+        months = pd.date_range("2010-01-31", periods=96, freq="ME")
+        f = rng.normal(size=(96, 3)).cumsum(axis=0)
+        load = rng.uniform(0, 1, (30, 3))
+        donors = pd.DataFrame(f @ load.T + rng.normal(0, 0.05, (96, 30)), index=months)
+        w = rng.dirichlet(np.ones(30))
+        treated = pd.Series(donors.to_numpy() @ w + rng.normal(0, 0.05, 96), index=months)
+        treated[months > "2014-04-30"] += 0.5
+        s = aim.synth(treated, donors, "2013-12", ("2014-05", "2016-04"))
+        gap = float(s.gap["2014-05":"2016-04"].mean())
+        return (
+            "factor model, effect +0.5 from May 2014",
+            f"mean post gap {gap:+.3f}",
+            f"{abs(gap - 0.5):.3f}",
+            abs(gap - 0.5) < 0.05,
+        )
+
     add("Statistics", "Newey-West t against statsmodels", nw_vs_statsmodels)
     add("Statistics", "Sharpe ratio standard error (Lo 2002)", sharpe_se_monte_carlo)
     add("Statistics", "Stationary bootstrap coverage", bootstrap_coverage)
@@ -788,6 +871,11 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     add("Costs", "Pooling is unbiased where clipping is not", pooling_unbiased_at_zero)
     add("Costs", "Long/short engine reproduces momentum's WML", long_short_matches_momentum)
     add("Costs", "Buy and hold trades nothing; costs add up", buy_and_hold_trades_nothing)
+    add("AIM", "Two-way fixed effects against statsmodels", fe_vs_statsmodels)
+    add("AIM", "Clustered DiD intervals have the right coverage", did_cluster_coverage)
+    add("AIM", "Event study equals differences of group means", event_study_identity)
+    add("AIM", "Synthetic control finds an exact donor mix", synth_exact_donor)
+    add("AIM", "Synthetic control recovers a planted effect", synth_planted_effect)
     return pd.DataFrame([c.__dict__ for c in checks])
 
 
