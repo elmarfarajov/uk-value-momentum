@@ -540,3 +540,45 @@ Every chart is rebuilt from source with `ukf gallery` after `ukf data fetch`.
 
 ![Published momentum net of costs](images/tc-published.png)
 
+## Day 10: The AIM stamp-duty experiment
+
+**Value traded around abolition** - AIM and main-market value traded relative to 2012.
+
+![Value traded around abolition](images/aim-paths.png)
+
+**Event study** - AIM-minus-main log value traded by quarter.
+
+![Event study](images/aim-event-study.png)
+
+**Price impact and stale prices** - Event studies of Amihud illiquidity and zero-return days.
+
+![Price impact and stale prices](images/aim-amihud.png)
+
+**Spreads** - Pooled high-low spreads of AIM and main-market companies.
+
+![Spreads](images/aim-spreads.png)
+
+**Abnormal returns** - AIM-minus-main cumulative returns around the three dates.
+
+![Abnormal returns](images/aim-announcement.png)
+
+**Synthetic control** - AIM against a synthetic AIM built from main-market companies.
+
+![Synthetic control](images/aim-synthetic.png)
+
+**Placebos** - Placebos in space and in time.
+
+![Placebos](images/aim-placebo.png)
+
+**Effects by liquidity** - DiD by tercile of AIM liquidity.
+
+![Effects by liquidity](images/aim-by-liquidity.png)
+
+**Momentum in each market** - Momentum before and after abolition, AIM and main market.
+
+![Momentum in each market](images/aim-momentum.png)
+
+**Robustness** - DiD estimates across specifications.
+
+![Robustness](images/aim-robustness.png)
+

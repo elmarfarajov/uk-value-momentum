@@ -181,6 +181,22 @@ Read the full note: [Risk or mispricing?](docs/notes/risk-or-mispricing.md) - 10
 
 Read the full note: [Costs and stamp duty](docs/notes/costs-and-stamp-duty.md) - 10 charts, 8 tables.
 
+## Day 10: the AIM stamp-duty experiment
+
+* **Trading did not rise when stamp duty left AIM** in April 2014: value traded −6% against the
+  main market (95% CI −27% to +20%). Amihud, spreads, zero-return days and volatility did not
+  improve either.
+* **Prices moved on ISA eligibility** (+3.3% in six days, t = 2.7), **not on the March 2013
+  announcement** of abolition (−0.7%).
+* **The synthetic control's large gap is survivorship.** It opens a year before abolition. In
+  placebos AIM ranks 42nd of 177 (p = 0.24), and at fake dates AIM's survivors outgrow the main
+  market by +0.13 on average.
+* **Momentum's change after abolition** is +1.8% a year (s.e. 9.8%): far too noisy to see a tax.
+
+![Value traded](docs/images/aim-paths.png)
+
+Read the full note: [The AIM stamp-duty experiment](docs/notes/aim-stamp-duty-experiment.md) - 10 charts, 10 tables.
+
 ## Data, honestly
 
 No raw data is in this repository. AQR's, Exeter's and Yahoo's files are theirs to license.
@@ -192,7 +208,7 @@ and SHA-256 in a manifest ([ADR 0001](docs/adr/0001-two-sources-kept-local.md)).
 | [AQR data library](https://www.aqr.com/Insights/Datasets) | value, momentum, market, SMB, HML, HML Devil, UMD, QMJ for the UK and other markets | cite AQR Capital Management, LLC |
 | [Exeter Xfi Centre](https://business-school.exeter.ac.uk/research/centres/xfi/famafrench/) | UK SMB, HML, UMD, market, risk-free rate, 1980–2016 | academic use; cite Gregory, Tharyan and Christidis (2013) |
 | [FRED](https://fred.stlouisfed.org/) | UK three-month interbank rate, GBP/USD | public domain |
-| Yahoo Finance and Wikipedia | today's FTSE 350 daily prices (sampled monthly), daily high-low-close reduced to monthly spread estimates, and ICB sectors; survivor sample, used comparatively | personal research use |
+| Yahoo Finance and Wikipedia | today's FTSE 350 daily prices (sampled monthly), daily high-low-close reduced to monthly spread estimates, and ICB sectors; hand-picked AIM companies of 2012-2016 (daily bars reduced to monthly measures); survivor samples, used comparatively | personal research use |
 
 The tests and CI never need these files: `tests/conftest.py` writes synthetic data in each
 source's own format. Validation checks that need the real data report SKIP without it.

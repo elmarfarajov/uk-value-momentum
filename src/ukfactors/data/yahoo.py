@@ -129,3 +129,108 @@ def fetch_liquidity(root: Path | None = None, start: str = "1999-01-01") -> pd.D
 def liquidity(root: Path | None = None) -> pd.DataFrame:
     """Monthly liquidity panel: columns date, ticker, ar, ar2, cs, value_gbp, days, pinned."""
     return pd.read_csv(store.path(LIQUIDITY_FILE, root), parse_dates=["date"])
+
+
+# --- Day 10: the AIM stamp-duty experiment -------------------------------------------------------------
+# Companies quoted on AIM throughout 2012-2016 that Yahoo still prices today, chosen by hand from the
+# AIM lists of the time (ADR 0020). No free list of AIM members in 2014 exists, so the treated group is
+# a survivor sample, as the control group is: both are today's companies.
+AIM_TICKERS = (
+    "ASC ABC JET2 JHD YOU NICL GBG MUL HCM YNGA RWS BREE BUR CRW AMS POLR SOM ACSO IGP BOTB CAML SAA IQE "
+    "ANP PHC TRCS EKF ITM GDR NWF HAT TFW SPSY AVCT SCLP TSTL GHH SNX HUW IOM TON CTO NTBR RST ASY WINK AFC "
+    "RKH PANR SOU CHAR BKY GGP HZM KWS BLV PLUS FDP CLIN EMIS SMS DTG LTG BVXP ZOO CNS CEPS MTEC PRV TET "
+    "DNL PHP GAMA NXT BMK MCB KMK SDX ECEL VCP CAU PMG MPL OTMP GRG ESC ATYM"
+).split()
+# Today's FTSE 350 members that were on AIM in 2012-2016: kept out of the control group.
+AIM_ALUMNI = set(AIM_TICKERS) | {"BOO", "FEVR", "HSW", "IPF", "SPT", "DPH", "BOWL", "JD", "PFD"}
+# Funds pay stamp duty too, but their liquidity has little to do with a company's
+FUND_SECTORS = ("Investment Trusts", "Equity Investments", "Collective Investments", "Closed End")
+EVENT_FILE = "yahoo_aim_event.csv"
+EVENT_DAILY_FILE = "yahoo_aim_daily.csv"
+
+
+def event_groups(root: Path | None = None) -> pd.DataFrame:
+    """Tickers of the experiment with their group: AIM (treated) or Main (today's FTSE 350 operating companies)."""
+    c = constituents(root)
+    main = c[
+        ~c["sector"].astype(str).str.contains("|".join(FUND_SECTORS))
+        & ~c["ticker"].str.replace(".", "", regex=False).isin(AIM_ALUMNI)
+    ]
+    aim = pd.DataFrame({"yahoo": [f"{t}.L" for t in AIM_TICKERS], "group": "AIM"})
+    return pd.concat([aim, pd.DataFrame({"yahoo": main["yahoo"], "group": "Main"})], ignore_index=True).drop_duplicates("yahoo")
+
+
+def event_measures(
+    high: pd.DataFrame, low: pd.DataFrame, close: pd.DataFrame, adj: pd.DataFrame, volume: pd.DataFrame
+) -> pd.DataFrame:
+    """Monthly liquidity and risk measures from daily bars (unadjusted prices in pence, adjusted closes for returns).
+
+    value_gbp: median daily value traded; amihud: mean of |daily return| per million pounds traded
+    (Amihud 2002); ar, ar2: Abdi-Ranaldo spread and its unclipped square; vol: standard deviation of
+    daily returns; zero: share of days with no trade or no price change (Lesmond et al. 1999); ret:
+    the month's return from adjusted closes; days: trading days with a price.
+    """
+    from .. import costs
+
+    traded = (volume > 0) & (close > 0)
+    r = adj.pct_change(fill_method=None).where(adj.shift().notna())
+    r = r.mask(r.abs() > 0.5)  # a 50% day in these names is almost always a bad tick
+    value = (close * volume / 100).where(traded)
+    bad = (high <= 0) | (low <= 0) | (close <= 0) | (high <= low) | ~traded
+    h, lo, c = high.mask(bad), low.mask(bad), close.mask(bad)
+    month_end = adj.resample("ME").last()
+    frames = {
+        "ret": month_end.pct_change(fill_method=None),
+        "value_gbp": value.resample("ME").median(),
+        "amihud": (r.abs() / (value / 1e6)).where(value > 0).resample("ME").mean(),
+        "ar": costs.abdi_ranaldo(h, lo, c),
+        "ar2": costs.abdi_ranaldo(h, lo, c, squared=True),
+        "vol": r.resample("ME").std(),
+        "zero": ((~traded) | (r == 0)).where(adj.notna()).resample("ME").mean(),
+        "days": adj.notna().resample("ME").sum(),
+    }
+    out = pd.concat({k: v.stack() for k, v in frames.items()}, axis=1)
+    out.index.names = ["date", "ticker"]
+    return out[out["days"] >= 10].reset_index()
+
+
+def fetch_event(
+    root: Path | None = None, start: str = "2009-01-01", end: str = "2019-01-01"
+) -> pd.DataFrame:  # pragma: no cover - network
+    """Daily bars of the AIM and main-market groups, reduced to a monthly panel, plus daily returns around the two dates."""
+    import yfinance as yf
+
+    base = root or store.data_root()
+    groups = event_groups(base)
+    kw = dict(start=start, end=end, interval="1d", auto_adjust=False, progress=False)
+    raw = yf.download(groups["yahoo"].tolist(), threads=True, **kw)
+    missing = [t for t in groups["yahoo"] if t not in raw["Close"] or raw["Close"][t].isna().all()]
+    if missing:  # Yahoo drops some tickers under load; one slower retry recovers most of them
+        again = yf.download(missing, threads=False, **kw)
+        if isinstance(again.columns, pd.MultiIndex) and len(again):
+            raw = raw.drop(columns=missing, level=1, errors="ignore").join(again, how="outer")
+    raw.index = pd.to_datetime(raw.index).tz_localize(None)
+    high, low, close, adj, volume = (raw[f].astype(float) for f in ("High", "Low", "Close", "Adj Close", "Volume"))
+    out = event_measures(high, low, close, adj, volume)
+    out = out.merge(groups.rename(columns={"yahoo": "ticker"}), on="ticker")
+    out.to_csv(base / EVENT_FILE, index=False)
+    store.record(
+        EVENT_FILE, "Yahoo Finance via yfinance, daily OHLCV of AIM and FTSE 350 companies reduced to monthly measures", base
+    )
+    daily = adj.loc["2012-07-01":"2014-12-31"].pct_change(fill_method=None)
+    daily = daily.mask(daily.abs() > 0.5).iloc[1:].dropna(how="all", axis=1)
+    daily.to_csv(base / EVENT_DAILY_FILE)
+    store.record(
+        EVENT_DAILY_FILE, "Yahoo Finance via yfinance, daily returns from adjusted closes, July 2012 to December 2014", base
+    )
+    return out
+
+
+def event_panel(root: Path | None = None) -> pd.DataFrame:
+    """Monthly panel: date, ticker, ret, value_gbp, amihud, ar, ar2, vol, zero, days, group."""
+    return pd.read_csv(store.path(EVENT_FILE, root), parse_dates=["date"])
+
+
+def event_daily(root: Path | None = None) -> pd.DataFrame:
+    """Daily returns (columns: Yahoo tickers), July 2012 to December 2014."""
+    return pd.read_csv(store.path(EVENT_DAILY_FILE, root), index_col=0, parse_dates=True).astype(float)

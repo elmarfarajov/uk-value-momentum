@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ukfactors"
-version = "0.9.0"
+version = "0.10.0"
 description = "Value and momentum in the UK stock market, 1972-2026: factors, crashes, costs, short sellers and the stamp-duty natural experiment."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -56,6 +56,7 @@ ignore = ["E731"]
 [tool.ruff.lint.per-file-ignores]
 # chart captions are prose; breaking them mid-sentence hurts more than it helps
 "src/ukfactors/gallery/foundation.py" = ["E501"]
+"src/ukfactors/gallery/aimduty.py" = ["E501"]
 "src/ukfactors/gallery/deepdive.py" = ["E501"]
 "src/ukfactors/gallery/anatomy.py" = ["E501"]
 "src/ukfactors/gallery/industries.py" = ["E501"]

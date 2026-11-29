@@ -208,6 +208,34 @@ def write_data(root: Path, seed: int = 0) -> dict[str, pd.Series]:
     liq[["date", "ticker", "ar", "ar2", "cs", "value_gbp", "days", "pinned"]].to_csv(
         root / "yahoo_ftse350_liquidity.csv", index=False
     )
+    # the AIM experiment: 20 AIM and 40 main-market companies, 2009-2018, with a planted rise in AIM trading
+    ev_months = pd.date_range("2009-01-31", "2018-12-31", freq="ME")
+    ev = []
+    for i in range(60):
+        group = "AIM" if i < 20 else "Main"
+        level = rng.normal(11 if group == "AIM" else 14, 1)
+        for d in ev_months:
+            lv = level + 0.3 * (group == "AIM") * (d >= pd.Timestamp("2014-05-31")) + rng.normal(0, 0.3)
+            ev.append(
+                {
+                    "date": d,
+                    "ticker": f"{group[0]}{i:02d}.L",
+                    "ret": rng.normal(0.008, 0.08),
+                    "value_gbp": float(np.exp(lv)),
+                    "amihud": float(np.exp(-lv + 13 + rng.normal(0, 0.3))),
+                    "ar": 0.01,
+                    "ar2": 1e-4 + rng.normal(0, 2e-5),
+                    "vol": float(np.exp(rng.normal(-4, 0.2))),
+                    "zero": float(rng.uniform(0, 0.3)),
+                    "days": 21,
+                    "group": group,
+                }
+            )
+    pd.DataFrame(ev).to_csv(root / "yahoo_aim_event.csv", index=False)
+    days = pd.bdate_range("2012-07-02", "2014-12-31")
+    pd.DataFrame(
+        rng.normal(0.0004, 0.015, (days.size, 60)), index=days, columns=[f"{'A' if i < 20 else 'M'}{i:02d}.L" for i in range(60)]
+    ).to_csv(root / "yahoo_aim_daily.csv")
     return {"fx": fx, "rf_uk": rf_uk, "rf_us": rf_us, **{f"gbp_{c}": s for c, s in sterling.items()}}
 
 

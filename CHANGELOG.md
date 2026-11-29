@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.10.0: The AIM stamp-duty experiment (Day 10)
+
+### Added
+
+* `ukfactors.aim`:
+  * two-way fixed effects with standard errors clustered by company;
+  * difference in differences, with groups and an AIM-specific trend;
+  * event studies by quarter, matched controls and balance tables;
+  * cumulative abnormal returns;
+  * a synthetic control with placebos in space and in time;
+  * momentum within a market;
+  * a panel simulator for the checks.
+* `ukfactors.data.yahoo`:
+  * the hand-picked AIM list and the control-group rules;
+  * `event_measures` (value traded, Amihud, Abdi-Ranaldo spread, volatility, zero-return share);
+  * `fetch_event`, which `ukf data fetch` now calls. The data are stored locally only.
+* Ten charts, the Day 10 note, ADR 0020.
+* Five validation checks (52 in all) and 8 tests.
+
 ## v0.9.0: Costs and stamp duty (Day 9)
 
 ### Added

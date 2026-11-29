@@ -27,11 +27,13 @@ DAYS: dict[int, str] = {
     7: "Crashes and tail risk",
     8: "Risk or mispricing?",
     9: "Costs and stamp duty",
+    10: "The AIM stamp-duty experiment",
 }
 RAW = ["aqr_vme_monthly.xlsx", "aqr_qmj_monthly.xlsx", "exeter_monthlyfactors.zip", "fred_uk_rate.csv", "fred_gbpusd.csv"]
 GILT = ["fred_gilt_yield.csv"]
 STOCKS = ["yahoo_ftse350_monthly.csv"]
 LIQUIDITY = ["yahoo_ftse350_liquidity.csv"]
+EVENT = ["yahoo_aim_event.csv", "yahoo_aim_daily.csv"]
 PORTS = [
     f"exeter_{n}.zip"
     for n in ("6ports_size_bm", "6ports_size_mom", "25ports_size_bm", "25ports_size_mom", "10ports_bm", "10ports_size")
@@ -54,9 +56,11 @@ class Item:
 S = tuple(RAW + STOCKS)
 P = tuple(RAW + PORTS)
 L = tuple(RAW + STOCKS + LIQUIDITY)
+E = tuple(RAW + EVENT)
 
 
 def items() -> tuple[Item, ...]:
+    from . import aimduty as ad
     from . import anatomy as a
     from . import costs as tc
     from . import crashes as cr
@@ -1045,6 +1049,86 @@ def items() -> tuple[Item, ...]:
             tc.published,
             9,
             L,
+        ),
+        Item(
+            "aim-paths.png",
+            "Value traded around abolition",
+            "AIM and main-market value traded relative to 2012.",
+            ad.paths,
+            10,
+            E,
+        ),
+        Item(
+            "aim-event-study.png",
+            "Event study",
+            "AIM-minus-main log value traded by quarter.",
+            ad.event_study,
+            10,
+            E,
+        ),
+        Item(
+            "aim-amihud.png",
+            "Price impact and stale prices",
+            "Event studies of Amihud illiquidity and zero-return days.",
+            ad.amihud,
+            10,
+            E,
+        ),
+        Item(
+            "aim-spreads.png",
+            "Spreads",
+            "Pooled high-low spreads of AIM and main-market companies.",
+            ad.spreads,
+            10,
+            E,
+        ),
+        Item(
+            "aim-announcement.png",
+            "Abnormal returns",
+            "AIM-minus-main cumulative returns around the three dates.",
+            ad.announcement,
+            10,
+            E,
+        ),
+        Item(
+            "aim-synthetic.png",
+            "Synthetic control",
+            "AIM against a synthetic AIM built from main-market companies.",
+            ad.synthetic,
+            10,
+            E,
+        ),
+        Item(
+            "aim-placebo.png",
+            "Placebos",
+            "Placebos in space and in time.",
+            ad.placebo,
+            10,
+            E,
+        ),
+        Item(
+            "aim-by-liquidity.png",
+            "Effects by liquidity",
+            "DiD by tercile of AIM liquidity.",
+            ad.by_liquidity,
+            10,
+            E,
+        ),
+        Item(
+            "aim-momentum.png",
+            "Momentum in each market",
+            "Momentum before and after abolition, AIM and main market.",
+            ad.momentum,
+            10,
+            E,
+        ),
+        Item(
+            "aim-robustness.png",
+            "Robustness",
+            "DiD estimates across specifications.",
+            ad.robustness,
+            10,
+            E,
         ),
     )
 
