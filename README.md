@@ -197,6 +197,23 @@ Read the full note: [Costs and stamp duty](docs/notes/costs-and-stamp-duty.md) -
 
 Read the full note: [The AIM stamp-duty experiment](docs/notes/aim-stamp-duty-experiment.md) - 10 charts, 10 tables.
 
+## Day 11: short sellers
+
+* **UK short sellers short momentum's losers and cheap shares.** 54% of the loser decile has a
+  public short (0.5% of shares or more) against 24% of winners. 45% of the cheapest decile by
+  long-term reversal is shorted, against 32% of the dearest.
+* **Shorted companies lag the unshorted by 3.1% a year** (alpha −5.0%, t = −3.0), below 99.6% of
+  500 placebo shuffles. The relation is not monotone: above 5% short interest the sign flips
+  (+10.0%, t = 1.6).
+* **A new short follows a 1.2% fall and precedes a further 0.7% drift** over the 60 days after the
+  FCA publishes it (7,275 openings).
+* **The ten largest holders carry 60%** of disclosed short interest. Public shorting reached a
+  record 50% of companies in June 2026, just before individual disclosures ended.
+
+![Who is shorted](docs/images/sh-by-signal.png)
+
+Read the full note: [Short sellers](docs/notes/short-sellers.md) - 10 charts, 9 tables.
+
 ## Data, honestly
 
 No raw data is in this repository. AQR's, Exeter's and Yahoo's files are theirs to license.
@@ -207,6 +224,7 @@ and SHA-256 in a manifest ([ADR 0001](docs/adr/0001-two-sources-kept-local.md)).
 |---|---|---|
 | [AQR data library](https://www.aqr.com/Insights/Datasets) | value, momentum, market, SMB, HML, HML Devil, UMD, QMJ for the UK and other markets | cite AQR Capital Management, LLC |
 | [Exeter Xfi Centre](https://business-school.exeter.ac.uk/research/centres/xfi/famafrench/) | UK SMB, HML, UMD, market, risk-free rate, 1980–2016 | academic use; cite Gregory, Tharyan and Christidis (2013) |
+| [FCA short positions](https://www.fca.org.uk/markets/short-selling/notification-disclosure-net-short-positions) | every public net short position of 0.5% or more, by holder, 2012-2026 | FCA website terms; kept locally |
 | [FRED](https://fred.stlouisfed.org/) | UK three-month interbank rate, GBP/USD | public domain |
 | Yahoo Finance and Wikipedia | today's FTSE 350 daily prices (sampled monthly), daily high-low-close reduced to monthly spread estimates, and ICB sectors; hand-picked AIM companies of 2012-2016 (daily bars reduced to monthly measures); survivor samples, used comparatively | personal research use |
 

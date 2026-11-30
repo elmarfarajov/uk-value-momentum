@@ -28,12 +28,14 @@ DAYS: dict[int, str] = {
     8: "Risk or mispricing?",
     9: "Costs and stamp duty",
     10: "The AIM stamp-duty experiment",
+    11: "Short sellers",
 }
 RAW = ["aqr_vme_monthly.xlsx", "aqr_qmj_monthly.xlsx", "exeter_monthlyfactors.zip", "fred_uk_rate.csv", "fred_gbpusd.csv"]
 GILT = ["fred_gilt_yield.csv"]
 STOCKS = ["yahoo_ftse350_monthly.csv"]
 LIQUIDITY = ["yahoo_ftse350_liquidity.csv"]
 EVENT = ["yahoo_aim_event.csv", "yahoo_aim_daily.csv"]
+SHORTS = ["fca_short_positions.xlsx", "yahoo_ftse350_daily.csv"]
 PORTS = [
     f"exeter_{n}.zip"
     for n in ("6ports_size_bm", "6ports_size_mom", "25ports_size_bm", "25ports_size_mom", "10ports_bm", "10ports_size")
@@ -57,6 +59,7 @@ S = tuple(RAW + STOCKS)
 P = tuple(RAW + PORTS)
 L = tuple(RAW + STOCKS + LIQUIDITY)
 E = tuple(RAW + EVENT)
+F = tuple(RAW + STOCKS + LIQUIDITY + SHORTS)
 
 
 def items() -> tuple[Item, ...]:
@@ -69,6 +72,7 @@ def items() -> tuple[Item, ...]:
     from . import industries as ind
     from . import pricing as rp
     from . import quality as qv
+    from . import shortsellers as ss
     from . import trend as tr
     from . import valuedecade as vd
 
@@ -1129,6 +1133,86 @@ def items() -> tuple[Item, ...]:
             ad.robustness,
             10,
             E,
+        ),
+        Item(
+            "sh-over-time.png",
+            "Short interest over time",
+            "Share of FTSE 350 companies with a public short, and open positions.",
+            ss.over_time,
+            11,
+            F,
+        ),
+        Item(
+            "sh-by-signal.png",
+            "Who is shorted",
+            "Short interest by momentum and long-term reversal decile.",
+            ss.by_signal,
+            11,
+            F,
+        ),
+        Item(
+            "sh-size-industry.png",
+            "Size and industry",
+            "Short interest by liquidity decile and industry.",
+            ss.by_size_and_industry,
+            11,
+            F,
+        ),
+        Item(
+            "sh-portfolios.png",
+            "Returns by short interest",
+            "Next-month returns of portfolios by public short interest.",
+            ss.portfolios,
+            11,
+            F,
+        ),
+        Item(
+            "sh-fama-macbeth.png",
+            "Fama-MacBeth",
+            "Predictive slopes of short interest beside momentum, reversal and size.",
+            ss.fama_macbeth,
+            11,
+            F,
+        ),
+        Item(
+            "sh-events.png",
+            "Disclosure events",
+            "Abnormal returns around openings and closings of public positions.",
+            ss.events,
+            11,
+            F,
+        ),
+        Item(
+            "sh-event-split.png",
+            "Which disclosures matter",
+            "Openings by first-in or joining, and by size.",
+            ss.event_split,
+            11,
+            F,
+        ),
+        Item(
+            "sh-momentum-leg.png",
+            "Momentum's legs",
+            "Momentum losers and winners with and without public shorts.",
+            ss.momentum_leg,
+            11,
+            F,
+        ),
+        Item(
+            "sh-concentration.png",
+            "Who the short sellers are",
+            "Concentration of short interest and the most active holders.",
+            ss.concentration,
+            11,
+            F,
+        ),
+        Item(
+            "sh-placebo.png",
+            "Placebo and periods",
+            "Shuffled short interest, and the spread by period.",
+            ss.placebo,
+            11,
+            F,
         ),
     )
 
