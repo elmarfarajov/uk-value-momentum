@@ -234,3 +234,28 @@ def event_panel(root: Path | None = None) -> pd.DataFrame:
 def event_daily(root: Path | None = None) -> pd.DataFrame:
     """Daily returns (columns: Yahoo tickers), July 2012 to December 2014."""
     return pd.read_csv(store.path(EVENT_DAILY_FILE, root), index_col=0, parse_dates=True).astype(float)
+
+
+# --- Day 11: daily returns for the short-seller event studies -----------------------------------------
+DAILY_FILE = "yahoo_ftse350_daily.csv"
+
+
+def fetch_daily(root: Path | None = None, start: str = "2012-06-01") -> pd.DataFrame:  # pragma: no cover - network
+    """Daily returns of today's FTSE 350 from adjusted closes, rounded to 1e-6; |r| > 50% treated as a bad tick."""
+    import yfinance as yf
+
+    base = root or store.data_root()
+    tickers = pd.read_csv(base / CONSTITUENTS_FILE)["yahoo"].tolist()
+    raw = yf.download(tickers, start=start, interval="1d", auto_adjust=True, progress=False, threads=True)
+    close = raw["Close"]
+    close.index = pd.to_datetime(close.index).tz_localize(None)
+    r = close.pct_change(fill_method=None).where(close.shift().notna())
+    r = r.mask(r.abs() > 0.5).iloc[1:].dropna(how="all", axis=1).round(6)
+    r.to_csv(base / DAILY_FILE)
+    store.record(DAILY_FILE, "Yahoo Finance via yfinance, daily returns from adjusted closes", base)
+    return r
+
+
+def daily(root: Path | None = None) -> pd.DataFrame:
+    """Daily returns of today's FTSE 350 (columns: Yahoo tickers), June 2012 on."""
+    return pd.read_csv(store.path(DAILY_FILE, root), index_col=0, parse_dates=True).astype(float)
