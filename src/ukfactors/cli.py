@@ -17,7 +17,7 @@ from pathlib import Path
 
 
 def cmd_data(args: argparse.Namespace) -> None:
-    from .data import aqr, exeter, fred, store, yahoo
+    from .data import aqr, exeter, fca, fred, store, yahoo
 
     if args.action == "fetch":
         aqr.fetch()
@@ -27,6 +27,8 @@ def cmd_data(args: argparse.Namespace) -> None:
         yahoo.fetch_prices()
         yahoo.fetch_liquidity()
         yahoo.fetch_event()
+        yahoo.fetch_daily()
+        fca.fetch()
     entries = store.manifest()
     if not entries:
         print(f"nothing stored under {store.data_root()}; run `ukf data fetch`")

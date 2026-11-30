@@ -582,3 +582,45 @@ Every chart is rebuilt from source with `ukf gallery` after `ukf data fetch`.
 
 ![Robustness](images/aim-robustness.png)
 
+## Day 11: Short sellers
+
+**Short interest over time** - Share of FTSE 350 companies with a public short, and open positions.
+
+![Short interest over time](images/sh-over-time.png)
+
+**Who is shorted** - Short interest by momentum and long-term reversal decile.
+
+![Who is shorted](images/sh-by-signal.png)
+
+**Size and industry** - Short interest by liquidity decile and industry.
+
+![Size and industry](images/sh-size-industry.png)
+
+**Returns by short interest** - Next-month returns of portfolios by public short interest.
+
+![Returns by short interest](images/sh-portfolios.png)
+
+**Fama-MacBeth** - Predictive slopes of short interest beside momentum, reversal and size.
+
+![Fama-MacBeth](images/sh-fama-macbeth.png)
+
+**Disclosure events** - Abnormal returns around openings and closings of public positions.
+
+![Disclosure events](images/sh-events.png)
+
+**Which disclosures matter** - Openings by first-in or joining, and by size.
+
+![Which disclosures matter](images/sh-event-split.png)
+
+**Momentum's legs** - Momentum losers and winners with and without public shorts.
+
+![Momentum's legs](images/sh-momentum-leg.png)
+
+**Who the short sellers are** - Concentration of short interest and the most active holders.
+
+![Who the short sellers are](images/sh-concentration.png)
+
+**Placebo and periods** - Shuffled short interest, and the spread by period.
+
+![Placebo and periods](images/sh-placebo.png)
+

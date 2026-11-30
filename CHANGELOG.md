@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.11.0: Short sellers (Day 11)
+
+### Added
+
+* `ukfactors.data.fca`:
+  * the FCA's short-position disclosures, 2012-2026, stored locally only;
+  * cleaning of duplicates and same-day conflicts;
+  * public positions as spells, with a rule for stale positions;
+  * short interest at any date, openings and closings;
+  * matching to the FTSE 350 by normalised name, with aliases.
+* `ukfactors.data.yahoo.fetch_daily`: daily returns of today's FTSE 350; `ukf data fetch` now also
+  fetches these and the FCA file.
+* `ukfactors.shorts`:
+  * month-end short interest by company;
+  * short interest by decile of any signal;
+  * portfolio returns by short-interest group, spreads with Newey-West t and market alpha;
+  * a shuffling placebo;
+  * daily event studies;
+  * the concentration of holders;
+  * a disclosure simulator and a brute-force check.
+* Ten charts, the Day 11 note, ADR 0021.
+* Four validation checks (56 in all) and 8 tests.
+
 ## v0.10.0: The AIM stamp-duty experiment (Day 10)
 
 ### Added

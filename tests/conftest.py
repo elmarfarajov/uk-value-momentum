@@ -236,6 +236,20 @@ def write_data(root: Path, seed: int = 0) -> dict[str, pd.Series]:
     pd.DataFrame(
         rng.normal(0.0004, 0.015, (days.size, 60)), index=days, columns=[f"{'A' if i < 20 else 'M'}{i:02d}.L" for i in range(60)]
     ).to_csv(root / "yahoo_aim_daily.csv")
+    # FCA disclosures for the synthetic companies, and their daily returns
+    rows = []
+    for h in range(8):
+        for i in range(0, 60, 2):
+            if rng.random() < 0.5:
+                continue
+            start = pd.Timestamp("2013-01-01") + pd.Timedelta(days=int(rng.integers(0, 4000)))
+            for k, v in enumerate([0.6, 1.2, 0.9, 0.3]):
+                rows.append([f"Holder {h}", f"COMPANY {i} PLC", f"GB{i:04d}", v, start + pd.Timedelta(days=30 * k)])
+    cols = ["Position Holder", "Name of Share Issuer", "ISIN", "Net Short Position (%)", "Position Date"]
+    pd.DataFrame(rows, columns=cols).to_excel(root / "fca_short_positions.xlsx", index=False)
+    bdays = pd.bdate_range("2012-06-01", "2026-07-31")
+    daily = pd.DataFrame(rng.normal(0.0003, 0.015, (bdays.size, 60)).round(6), index=bdays, columns=stocks.columns)
+    daily.to_csv(root / "yahoo_ftse350_daily.csv")
     return {"fx": fx, "rf_uk": rf_uk, "rf_us": rf_us, **{f"gbp_{c}": s for c, s in sterling.items()}}
 
 

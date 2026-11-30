@@ -824,6 +824,86 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
             abs(gap - 0.5) < 0.05,
         )
 
+    def short_interest_brute_force() -> Result:
+        from . import shorts
+        from .data import fca
+
+        d = shorts.simulate_disclosures(seed=3)
+        dates = pd.bdate_range("2015-01-01", periods=300)[::5]
+        a = fca.at_dates(fca.spells(d), dates).pivot(index="date", columns="isin", values="si")
+        b = shorts.brute_force_interest(d, dates)
+        a = a.reindex(index=dates, columns=b.columns).fillna(0.0)
+        err = float(np.abs(a - b).to_numpy().max())
+        return (
+            "a plain loop over days on simulated disclosures (0.5% threshold, 0.1% steps)",
+            f"{len(d)} disclosures, {b.shape[1]} shares",
+            f"{err:.1e}",
+            err < 1e-12,
+        )
+
+    def disclosure_cleaning() -> Result:
+        from .data import fca
+
+        base = pd.DataFrame(
+            {
+                "holder": ["A", "A", "A", "B"],
+                "issuer": "X",
+                "isin": "GB1",
+                "position": [0.8, 0.8, 0.6, 1.0],
+                "date": pd.to_datetime(["2020-01-02", "2020-01-02", "2020-01-02", "2020-01-03"]),
+            }
+        )
+        raw = pd.concat([base, base.iloc[[3]]], ignore_index=True)
+        d, info = fca.clean(raw)
+        kept = float(d.loc[d["holder"] == "A", "position"].iloc[0])
+        ok = info["exact duplicates"] == 2 and info["same-day conflicts"] == 1 and len(d) == 2 and kept == 0.8
+        return "two exact duplicates, one same-day conflict (keep the larger)", str(info), "", ok
+
+    def group_returns_brute_force() -> Result:
+        from . import shorts
+
+        rng = np.random.default_rng(5)
+        idx = pd.date_range("2015-01-31", periods=40, freq="ME")
+        r = pd.DataFrame(rng.normal(0.01, 0.05, (40, 30)), index=idx)
+        r = r.mask(r > 0.09)
+        si = pd.DataFrame(rng.choice([0.0, 0.0, 0.7, 3.0, 6.0], (40, 30)), index=idx)
+        g = shorts.group_returns(r, shorts.bins(si), min_names=1)
+        err = 0.0
+        for t in range(1, 40):
+            for k, lab in enumerate(shorts.BIN_LABELS):
+                lo, hi = shorts.BINS[k], shorts.BINS[k + 1]
+                members = []
+                for j in range(30):
+                    x = si.iloc[t - 1, j]
+                    inside = (x == 0) if k == 0 else (lo <= x < hi)
+                    if inside and not np.isnan(r.iloc[t, j]):
+                        members.append(r.iloc[t, j])
+                want = np.mean(members) if members else np.nan
+                got = g[lab].iloc[t]
+                if not (np.isnan(want) and np.isnan(got)):
+                    err = max(err, abs(want - got))
+        return "loop over months, groups and companies", "4 groups x 39 months", f"{err:.1e}", err < 1e-12
+
+    def car_planted_drift() -> Result:
+        from . import shorts
+
+        rng = np.random.default_rng(6)
+        days = pd.bdate_range("2015-01-01", periods=800)
+        daily = pd.DataFrame(rng.normal(0, 0.01, (800, 40)), index=days, columns=[f"S{i}" for i in range(40)])
+        ev = pd.DataFrame({"ticker": [f"S{i % 40}" for i in range(400)], "date": days[rng.integers(30, 700, 400)]})
+        for tk, d in zip(ev["ticker"], ev["date"], strict=True):
+            z = int(np.searchsorted(days, d))
+            daily.iloc[z : z + 20, daily.columns.get_loc(tk)] -= 0.001  # -2% over days 0-19
+        c = shorts.car(daily, ev)
+        got = float(c["car"].to_numpy()[list(c.index).index(19)])
+        want = -0.02 * (1 - 1 / 40)  # the equal-weighted benchmark carries 1/40 of each drift
+        return (
+            "-0.1% a day for 20 days after 400 events, against the equal-weighted universe",
+            f"CAR(19) {got:+.4f}",
+            f"{abs(got - want):.4f}",
+            abs(got - want) < 0.002,
+        )
+
     add("Statistics", "Newey-West t against statsmodels", nw_vs_statsmodels)
     add("Statistics", "Sharpe ratio standard error (Lo 2002)", sharpe_se_monte_carlo)
     add("Statistics", "Stationary bootstrap coverage", bootstrap_coverage)
@@ -876,6 +956,10 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     add("AIM", "Event study equals differences of group means", event_study_identity)
     add("AIM", "Synthetic control finds an exact donor mix", synth_exact_donor)
     add("AIM", "Synthetic control recovers a planted effect", synth_planted_effect)
+    add("Shorts", "Short interest from disclosures against a brute-force loop", short_interest_brute_force)
+    add("Shorts", "Duplicates and same-day conflicts are cleaned", disclosure_cleaning)
+    add("Shorts", "Portfolio returns by short interest against a loop", group_returns_brute_force)
+    add("Shorts", "Event study recovers a planted drift", car_planted_drift)
     return pd.DataFrame([c.__dict__ for c in checks])
 
 
