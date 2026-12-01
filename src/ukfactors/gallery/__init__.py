@@ -29,6 +29,7 @@ DAYS: dict[int, str] = {
     9: "Costs and stamp duty",
     10: "The AIM stamp-duty experiment",
     11: "Short sellers",
+    12: "Brexit, sterling and the gilt crisis",
 }
 RAW = ["aqr_vme_monthly.xlsx", "aqr_qmj_monthly.xlsx", "exeter_monthlyfactors.zip", "fred_uk_rate.csv", "fred_gbpusd.csv"]
 GILT = ["fred_gilt_yield.csv"]
@@ -60,6 +61,7 @@ P = tuple(RAW + PORTS)
 L = tuple(RAW + STOCKS + LIQUIDITY)
 E = tuple(RAW + EVENT)
 F = tuple(RAW + STOCKS + LIQUIDITY + SHORTS)
+SH = tuple(RAW + STOCKS + LIQUIDITY + ["yahoo_ftse350_daily.csv", "yahoo_uk_indices_daily.csv"])
 
 
 def items() -> tuple[Item, ...]:
@@ -72,6 +74,7 @@ def items() -> tuple[Item, ...]:
     from . import industries as ind
     from . import pricing as rp
     from . import quality as qv
+    from . import shockwaves as sw
     from . import shortsellers as ss
     from . import trend as tr
     from . import valuedecade as vd
@@ -1213,6 +1216,102 @@ def items() -> tuple[Item, ...]:
             ss.placebo,
             11,
             F,
+        ),
+        Item(
+            "bx-two-days.png",
+            "Two shocks",
+            "Indices, gilts and sterling around the Brexit vote and the mini-budget.",
+            sw.two_days,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-sectors.png",
+            "Industries",
+            "Industry returns on five event days.",
+            sw.sectors,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-factor-paths.png",
+            "Factors through the shocks",
+            "Cumulative abnormal returns of four factors.",
+            sw.factor_paths,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-rolling-beta.png",
+            "Sterling betas over time",
+            "Rolling sterling betas of the FTSE 250, momentum and cheap minus dear.",
+            sw.rolling_beta,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-cross-section.png",
+            "Brexit across companies",
+            "Brexit-day returns against sterling betas before and after the vote.",
+            sw.brexit_cross_section,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-slopes.png",
+            "Betas every day",
+            "Daily cross-sectional slopes on sterling and gilt betas.",
+            sw.slopes_all_days,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-gilt-crisis.png",
+            "The gilt crisis",
+            "Shares, gilts and sterling in autumn 2022.",
+            sw.gilt_crisis,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-comparison.png",
+            "The shocks compared",
+            "Abnormal returns, z-scores and empirical p-values.",
+            sw.comparison,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-wrong-side.png",
+            "Which side momentum was on",
+            "Event-day returns split by pre-event betas.",
+            sw.wrong_side,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-composition.png",
+            "Who stayed a winner",
+            "Persistence of momentum's lists after each shock.",
+            sw.composition,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-windows.png",
+            "Window sensitivity",
+            "Abnormal returns by window length.",
+            sw.window_sensitivity,
+            12,
+            SH,
+        ),
+        Item(
+            "bx-event-tests.png",
+            "How event tests behave",
+            "Size and power of three event-study tests.",
+            sw.event_tests,
+            12,
+            SH,
         ),
     )
 

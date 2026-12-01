@@ -904,6 +904,94 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
             abs(got - want) < 0.002,
         )
 
+    def market_model_vs_statsmodels() -> Result:
+        try:
+            import statsmodels.api as sm
+        except ImportError:
+            return "statsmodels", "not installed", "", None
+        from . import shocks
+
+        r, x, _ = shocks.simulate(n=2, days=600, seed=2)
+        y, m, z = r["S0"], x["mkt"], 400
+        ar, sd = shocks.abnormal(y, m, r.index[z])
+        fit = sm.OLS(y.iloc[z - 250 : z - 10], sm.add_constant(m.iloc[z - 250 : z - 10])).fit()
+        want = y.iloc[z - 10 : z + 61] - fit.predict(sm.add_constant(m.iloc[z - 10 : z + 61]))
+        err = max(float(np.abs(ar.to_numpy() - want.to_numpy()).max()), abs(sd - float(np.sqrt(fit.scale))))
+        return (
+            "statsmodels OLS over the 240 days before day -10",
+            f"{len(ar)} event days, s.d. {sd:.5f}",
+            f"{err:.1e}",
+            err < 1e-12,
+        )
+
+    def shock_betas_vs_statsmodels() -> Result:
+        try:
+            import statsmodels.api as sm
+        except ImportError:
+            return "statsmodels", "not installed", "", None
+        from . import shocks
+
+        r, x, _ = shocks.simulate(n=12, days=400, seed=3)
+        r = r.mask(np.random.default_rng(1).random(r.shape) < 0.1)
+        end = r.index[350]
+        got = shocks.betas(r, x, end)
+        err = 0.0
+        for c in got.index:
+            fit = sm.OLS(r[c].loc[:end].tail(250), sm.add_constant(x.loc[:end].tail(250)), missing="drop").fit()
+            err = max(err, float(np.abs(fit.params[list(x.columns)].to_numpy() - got.loc[c].to_numpy()).max()))
+        return (
+            "statsmodels OLS on market, sterling and gilts, 10% of days missing",
+            f"{len(got)} companies",
+            f"{err:.1e}",
+            err < 1e-12,
+        )
+
+    def shock_attribution_adds_up() -> Result:
+        from . import shocks
+
+        r, x, b = shocks.simulate(n=40, days=300, seed=4)
+        lists = {pd.Timestamp("2014-06-30"): (list(b.index[:8]), list(b.index[8:16]))}
+        f = shocks.daily_factor(r, lists)
+        err = 0.0
+        for t, v in f.items():
+            a = shocks.attribution(r.loc[pd.Timestamp(str(t))], lists[pd.Timestamp("2014-06-30")], b, x.loc[pd.Timestamp(str(t))])
+            err = max(err, abs(a["total"] - v), abs(a[["mkt", "gbp", "gilt", "rest"]].sum() - v))
+        return "betas times drivers plus the rest equal the factor's return", f"{len(f)} days", f"{err:.1e}", err < 1e-14
+
+    def event_test_size() -> Result:
+        from . import shocks
+
+        rng = np.random.default_rng(7)
+        idx = pd.bdate_range("2014-01-01", periods=900)
+        m = pd.Series(rng.normal(0, 0.01, 900), index=idx)
+        common = rng.normal(0, 0.005, (900, 1))
+        r = pd.DataFrame(
+            m.to_numpy()[:, None] + common + rng.normal(0, 0.015, (900, 60)), index=idx, columns=[f"S{i}" for i in range(60)]
+        )
+        t = shocks.size_power(r, m, (0.0,), draws=300 if fast else 1000)
+        port, cross = float(t["portfolio"].iloc[0]), float(t["cross-section"].iloc[0])
+        ok = abs(port - 0.05) < (0.04 if fast else 0.025) and cross > 0.25
+        return (
+            "5% under a shared shock: portfolio test near 5%, cross-sectional test far above",
+            f"portfolio {port:.3f}, cross-section {cross:.3f}",
+            f"{abs(port - 0.05):.3f}",
+            ok,
+        )
+
+    def brexit_day_published() -> Result:
+        from .data import yahoo
+
+        if not store.available([yahoo.INDEX_FILE]):
+            return "FTSE 100 -3.15%, FTSE 250 -7.2% on 24 June 2016", "no local data", "", None
+        day = yahoo.indices().pct_change(fill_method=None).loc["2016-06-24"]
+        err = max(abs(day["^FTSE"] + 0.0315), abs(day["^FTMC"] + 0.072))
+        return (
+            "FTSE 100 -3.15%, FTSE 250 -7.2% on 24 June 2016 (as reported)",
+            f"{day['^FTSE']:+.2%}, {day['^FTMC']:+.2%}",
+            f"{err:.1e}",
+            bool(err < 5e-4),
+        )
+
     add("Statistics", "Newey-West t against statsmodels", nw_vs_statsmodels)
     add("Statistics", "Sharpe ratio standard error (Lo 2002)", sharpe_se_monte_carlo)
     add("Statistics", "Stationary bootstrap coverage", bootstrap_coverage)
@@ -960,6 +1048,11 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     add("Shorts", "Duplicates and same-day conflicts are cleaned", disclosure_cleaning)
     add("Shorts", "Portfolio returns by short interest against a loop", group_returns_brute_force)
     add("Shorts", "Event study recovers a planted drift", car_planted_drift)
+    add("Shocks", "Market-model abnormal returns against statsmodels", market_model_vs_statsmodels)
+    add("Shocks", "Pre-event betas against statsmodels", shock_betas_vs_statsmodels)
+    add("Shocks", "Factor attribution adds up", shock_attribution_adds_up)
+    add("Shocks", "Event tests: size under a shared shock", event_test_size)
+    add("Shocks", "Brexit-day index returns as published", brexit_day_published)
     return pd.DataFrame([c.__dict__ for c in checks])
 
 
