@@ -28,6 +28,7 @@ def cmd_data(args: argparse.Namespace) -> None:
         yahoo.fetch_liquidity()
         yahoo.fetch_event()
         yahoo.fetch_daily()
+        yahoo.fetch_indices()
         fca.fetch()
     entries = store.manifest()
     if not entries:

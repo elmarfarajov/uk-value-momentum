@@ -259,3 +259,35 @@ def fetch_daily(root: Path | None = None, start: str = "2012-06-01") -> pd.DataF
 def daily(root: Path | None = None) -> pd.DataFrame:
     """Daily returns of today's FTSE 350 (columns: Yahoo tickers), June 2012 on."""
     return pd.read_csv(store.path(DAILY_FILE, root), index_col=0, parse_dates=True).astype(float)
+
+
+# --- Day 12: index and gilt-fund levels for the shock studies -----------------------------------------
+INDEX_FILE = "yahoo_uk_indices_daily.csv"
+INDICES = {
+    "^FTSE": "FTSE 100",
+    "^FTMC": "FTSE 250",
+    "^FTAS": "FTSE All-Share",
+    "IGLT.L": "Gilts, all maturities",
+    "IGLS.L": "Gilts, 0-5 years",
+    "GLTL.L": "Gilts, 15+ years",
+    "INXG.L": "Index-linked gilts",
+}
+
+
+def fetch_indices(root: Path | None = None, start: str = "2008-01-01") -> pd.DataFrame:  # pragma: no cover - network
+    """Daily closes of UK share indices (price only) and gilt funds (adjusted for distributions)."""
+    import yfinance as yf
+
+    base = root or store.data_root()
+    base.mkdir(parents=True, exist_ok=True)
+    raw = yf.download(list(INDICES), start=start, interval="1d", auto_adjust=True, progress=False, threads=True)
+    close = raw["Close"][list(INDICES)]
+    close.index = pd.to_datetime(close.index).tz_localize(None)
+    close.to_csv(base / INDEX_FILE)
+    store.record(INDEX_FILE, "Yahoo Finance via yfinance, daily closes of FTSE indices and gilt funds", base)
+    return close
+
+
+def indices(root: Path | None = None) -> pd.DataFrame:
+    """Daily closes (columns: Yahoo symbols of ``INDICES``)."""
+    return pd.read_csv(store.path(INDEX_FILE, root), index_col=0, parse_dates=True).astype(float)

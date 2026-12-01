@@ -250,6 +250,10 @@ def write_data(root: Path, seed: int = 0) -> dict[str, pd.Series]:
     bdays = pd.bdate_range("2012-06-01", "2026-07-31")
     daily = pd.DataFrame(rng.normal(0.0003, 0.015, (bdays.size, 60)).round(6), index=bdays, columns=stocks.columns)
     daily.to_csv(root / "yahoo_ftse350_daily.csv")
+    symbols = ["^FTSE", "^FTMC", "^FTAS", "IGLT.L", "IGLS.L", "GLTL.L", "INXG.L"]
+    moves = pd.DataFrame(rng.normal(0.0002, 0.008, (bdays.size, 7)), index=bdays, columns=symbols)
+    moves.loc["2016-06-24", ["^FTSE", "^FTMC"]] = [-0.0315, -0.0718]
+    (100 * (1 + moves).cumprod()).to_csv(root / "yahoo_uk_indices_daily.csv")
     return {"fx": fx, "rf_uk": rf_uk, "rf_us": rf_us, **{f"gbp_{c}": s for c, s in sterling.items()}}
 
 

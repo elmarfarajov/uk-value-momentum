@@ -50,3 +50,8 @@ def gilt_yield(root: Path | None = None) -> pd.Series:
     y = _series("gilt_yield", root) / 100.0
     y.index = y.index + pd.offsets.MonthEnd(0)
     return y.rename("GILT_YIELD")
+
+
+def gbpusd_daily(root: Path | None = None) -> pd.Series:
+    """US dollars per pound each day: the Federal Reserve's noon New York rate, half an hour after London's close."""
+    return _series("gbpusd", root).rename("GBPUSD")
