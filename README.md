@@ -214,6 +214,21 @@ Read the full note: [The AIM stamp-duty experiment](docs/notes/aim-stamp-duty-ex
 
 Read the full note: [Short sellers](docs/notes/short-sellers.md) - 10 charts, 9 tables.
 
+## Day 12: Brexit, sterling and the gilt crisis
+
+* **Momentum was on the right side of Brexit** (+7.5% abnormal over five days, empirical p = 0.01) and
+  lost 19.1% in one day on the vaccine news of November 2020. The mini-budget barely moved it.
+* **Sterling betas from before the vote did not rank Brexit-day returns** (correlation −0.00 over 208
+  companies); betas from the year after did (−0.35), but only in hindsight.
+* **The gilt crisis stayed mostly in gilts:** in four sessions long gilts lost 20%, the FTSE 250 8% and
+  the FTSE 100 3%.
+* **The usual event-study test over-rejects.** With 15 companies of one industry sharing a day, the 5%
+  cross-sectional test rejects a true null 24% of the time.
+
+![Brexit across companies](docs/images/bx-cross-section.png)
+
+Read the full note: [Brexit, sterling and the gilt crisis](docs/notes/brexit-sterling-gilts.md) - 12 charts, 11 tables.
+
 ## Data, honestly
 
 No raw data is in this repository. AQR's, Exeter's and Yahoo's files are theirs to license.

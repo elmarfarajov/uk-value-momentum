@@ -624,3 +624,53 @@ Every chart is rebuilt from source with `ukf gallery` after `ukf data fetch`.
 
 ![Placebo and periods](images/sh-placebo.png)
 
+## Day 12: Brexit, sterling and the gilt crisis
+
+**Two shocks** - Indices, gilts and sterling around the Brexit vote and the mini-budget.
+
+![Two shocks](images/bx-two-days.png)
+
+**Industries** - Industry returns on five event days.
+
+![Industries](images/bx-sectors.png)
+
+**Factors through the shocks** - Cumulative abnormal returns of four factors.
+
+![Factors through the shocks](images/bx-factor-paths.png)
+
+**Sterling betas over time** - Rolling sterling betas of the FTSE 250, momentum and cheap minus dear.
+
+![Sterling betas over time](images/bx-rolling-beta.png)
+
+**Brexit across companies** - Brexit-day returns against sterling betas before and after the vote.
+
+![Brexit across companies](images/bx-cross-section.png)
+
+**Betas every day** - Daily cross-sectional slopes on sterling and gilt betas.
+
+![Betas every day](images/bx-slopes.png)
+
+**The gilt crisis** - Shares, gilts and sterling in autumn 2022.
+
+![The gilt crisis](images/bx-gilt-crisis.png)
+
+**The shocks compared** - Abnormal returns, z-scores and empirical p-values.
+
+![The shocks compared](images/bx-comparison.png)
+
+**Which side momentum was on** - Event-day returns split by pre-event betas.
+
+![Which side momentum was on](images/bx-wrong-side.png)
+
+**Who stayed a winner** - Persistence of momentum's lists after each shock.
+
+![Who stayed a winner](images/bx-composition.png)
+
+**Window sensitivity** - Abnormal returns by window length.
+
+![Window sensitivity](images/bx-windows.png)
+
+**How event tests behave** - Size and power of three event-study tests.
+
+![How event tests behave](images/bx-event-tests.png)
+

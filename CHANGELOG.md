@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.12.0: Brexit, sterling and the gilt crisis (Day 12)
+
+### Added
+
+* `ukfactors.shocks`:
+  * fixed event days, and market, sterling and gilt drivers on common days;
+  * pre-event betas, and daily long/short factors from month-end lists;
+  * market-model event windows with empirical p-values;
+  * daily cross-sectional slopes, exact attribution and list persistence;
+  * a size and power simulation of event-study tests.
+* `yahoo.fetch_indices` (FTSE indices and gilt funds) and `fred.gbpusd_daily`.
+* Twelve charts, the Day 12 note, ADR 0022.
+* Five validation checks (61 in all) and 9 tests.
+
 ## v0.11.0: Short sellers (Day 11)
 
 ### Added
