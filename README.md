@@ -183,15 +183,19 @@ Read the full note: [Costs and stamp duty](docs/notes/costs-and-stamp-duty.md) -
 
 ## Day 10: the AIM stamp-duty experiment
 
-* **Trading did not rise when stamp duty left AIM** in April 2014: value traded −6% against the
-  main market (95% CI −27% to +20%). Amihud, spreads, zero-return days and volatility did not
-  improve either.
-* **Prices moved on ISA eligibility** (+3.3% in six days, t = 2.7), **not on the March 2013
-  announcement** of abolition (−0.7%).
-* **The synthetic control's large gap is survivorship.** It opens a year before abolition. In
-  placebos AIM ranks 42nd of 177 (p = 0.24), and at fake dates AIM's survivors outgrow the main
-  market by +0.13 on average.
-* **Momentum's change after abolition** is +1.8% a year (s.e. 9.8%): far too noisy to see a tax.
+* **Corrected in v0.12.1.** The first treated group was written from memory and included
+  main-market companies such as Next and Greggs. Both groups now come from the London Stock
+  Exchange's own lists of 2012-2016, and every result was recomputed.
+* **Trading did not rise when stamp duty left AIM** in April 2014: value traded −3% against the
+  main market (95% CI −25% to +27%).
+* **Liquidity did not clearly improve.** Amihud and spreads moved the wrong way. Zero-return days
+  fell 4.3 points, but in a drift from 2013, and not with matched controls.
+* **Prices moved on ISA eligibility** (+3.4% in six days, t = 2.5), **not on the March 2013
+  announcement** of abolition (−0.1%).
+* **The synthetic control's gap is survivorship.** It opens a year before abolition. In placebos
+  AIM ranks 160th of 174 (p = 0.92), and at fake dates AIM's survivors outgrow the main market by
+  +0.10 on average.
+* **Momentum's change after abolition** is +2.6% a year (s.e. 10.0%): far too noisy to see a tax.
 
 ![Value traded](docs/images/aim-paths.png)
 
@@ -200,15 +204,15 @@ Read the full note: [The AIM stamp-duty experiment](docs/notes/aim-stamp-duty-ex
 ## Day 11: short sellers
 
 * **UK short sellers short momentum's losers and cheap shares.** 54% of the loser decile has a
-  public short (0.5% of shares or more) against 24% of winners. 45% of the cheapest decile by
-  long-term reversal is shorted, against 32% of the dearest.
-* **Shorted companies lag the unshorted by 3.1% a year** (alpha −5.0%, t = −3.0), below 99.6% of
+  public short (0.5% of shares or more) against 25% of winners. 45% of the cheapest decile by
+  long-term reversal is shorted, against 33% of the dearest.
+* **Shorted companies lag the unshorted by 3.1% a year** (alpha −5.0%, t = −3.0), below 99.4% of
   500 placebo shuffles. The relation is not monotone: above 5% short interest the sign flips
-  (+10.0%, t = 1.6).
+  (+10.6%, t = 1.7).
 * **A new short follows a 1.2% fall and precedes a further 0.7% drift** over the 60 days after the
-  FCA publishes it (7,275 openings).
-* **The ten largest holders carry 60%** of disclosed short interest. Public shorting reached a
-  record 50% of companies in June 2026, just before individual disclosures ended.
+  FCA publishes it (7,359 openings).
+* **The ten largest holders carry 59%** of disclosed short interest. Public shorting reached a
+  record 51% of companies in June 2026, just before individual disclosures ended.
 
 ![Who is shorted](docs/images/sh-by-signal.png)
 
@@ -241,7 +245,7 @@ and SHA-256 in a manifest ([ADR 0001](docs/adr/0001-two-sources-kept-local.md)).
 | [Exeter Xfi Centre](https://business-school.exeter.ac.uk/research/centres/xfi/famafrench/) | UK SMB, HML, UMD, market, risk-free rate, 1980–2016 | academic use; cite Gregory, Tharyan and Christidis (2013) |
 | [FCA short positions](https://www.fca.org.uk/markets/short-selling/notification-disclosure-net-short-positions) | every public net short position of 0.5% or more, by holder, 2012-2026 | FCA website terms; kept locally |
 | [FRED](https://fred.stlouisfed.org/) | UK three-month interbank rate, GBP/USD | public domain |
-| Yahoo Finance and Wikipedia | today's FTSE 350 daily prices (sampled monthly), daily high-low-close reduced to monthly spread estimates, and ICB sectors; hand-picked AIM companies of 2012-2016 (daily bars reduced to monthly measures); survivor samples, used comparatively | personal research use |
+| Yahoo Finance and Wikipedia | today's FTSE 350 daily prices (sampled monthly), daily high-low-close reduced to monthly spread estimates, and ICB sectors; AIM companies of 2012-2016 confirmed against the London Stock Exchange's lists of the time (Wayback Machine copies) (daily bars reduced to monthly measures); survivor samples, used comparatively | personal research use |
 
 The tests and CI never need these files: `tests/conftest.py` writes synthetic data in each
 source's own format. Validation checks that need the real data report SKIP without it.

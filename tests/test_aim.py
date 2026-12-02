@@ -95,3 +95,25 @@ def test_real_panel_shape_on_synthetic_data(use_data: Path) -> None:
     assert abs(f["did"][0] - 0.3) < 4 * f["did"][1]
     b = A.balance(p, ctrl)
     assert list(b.index) == ["AIM", "Main, matched", "Main, all"]
+
+
+def test_exchange_lists_decide_both_groups() -> None:
+    from ukfactors.data import lse
+
+    dates = pd.to_datetime(["2012-01-31", "2014-02-28", "2016-10-31"])
+    rows = [(d, "ALPHA PLC", "AIM") for d in dates]
+    rows += [(dates[0], "BETA OIL PLC", "AIM"), (dates[1], "BETA OIL PLC", "AIM"), (dates[2], "BETA ENERGY PLC", "AIM")]
+    rows += [(dates[0], "GAMMA HLDGS", "Main Market"), (dates[1], "GAMMA HLDGS", "AIM"), (dates[2], "GAMMA HLDGS", "AIM")]
+    rows += [(d, "DELTA GROUP", "Main Market") for d in dates]
+    lists = pd.DataFrame(rows, columns=["date", "company", "market"])
+    names = {"A": ("ALPHA PLC",), "B": ("BETA OIL PLC", "BETA ENERGY PLC"), "B1": ("BETA OIL PLC",), "G": ("GAMMA HLDGS",)}
+    ok = lse.on_aim_throughout(lists, names)
+    assert ok.to_dict() == {"A": True, "B": True, "B1": False, "G": False}
+    today = pd.Series(["Gamma Holdings plc", "Delta Group", "Alpha"])
+    assert lse.ever_on_aim(lists, today).tolist() == [True, False, True]
+
+
+def test_treated_and_control_groups_do_not_overlap() -> None:
+    assert len(yahoo.AIM_COMPANIES) == len(set(yahoo.AIM_TICKERS)) == 63
+    assert {"NXT", "GRG", "PHP", "MCB"}.isdisjoint(yahoo.AIM_TICKERS)
+    assert set(yahoo.AIM_TICKERS) <= yahoo.AIM_ALUMNI and "JD" not in yahoo.AIM_ALUMNI

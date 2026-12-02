@@ -1,6 +1,6 @@
 # Brexit, sterling and the gilt crisis: what large UK shocks do to value and momentum
 
-*Day 12 of 15 · uk-value-momentum v0.12.0*
+*Day 12 of 15 · uk-value-momentum v0.12.0, wording corrected in v0.12.1*
 
 ## Summary
 
@@ -11,8 +11,10 @@ exposures estimated beforehand, and how far an event study can be trusted to ans
 
 **Data.** Daily returns of today's FTSE 350 operating companies (213 with a return on Brexit day, 250
 in 2022), FTSE indices and gilt funds from Yahoo, and sterling from the Federal Reserve. The five
-event days were fixed before any result was computed. Betas, portfolios and market models use only
-data from before each event.
+event days were chosen from the public record, not searched for. They were not chosen blind:
+index, gilt and sterling returns on seven candidate dates were printed in a data check before the
+list was fixed, though no factor result had been computed. Betas, portfolios and market models use
+only data from before each event.
 
 **Findings:**
 
@@ -192,6 +194,10 @@ Two points follow.
   estate from +0.10 to +0.24, consumer discretionary from +0.01 to +0.20.
 - **The hindsight column is not a forecast.** It uses a year of data after the event. It shows that
   the channel existed, not that an investor could have used it.
+- **These comparisons were exploratory.** The planned test was the first column. The hindsight
+  betas, the split without basic materials and the other beta specifications tried were all run
+  after that test came out null. They should be read as a search for an explanation, not as
+  confirmation of one.
 
 ![Rolling betas](../images/bx-rolling-beta.png)
 

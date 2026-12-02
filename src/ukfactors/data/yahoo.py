@@ -132,17 +132,81 @@ def liquidity(root: Path | None = None) -> pd.DataFrame:
 
 
 # --- Day 10: the AIM stamp-duty experiment -------------------------------------------------------------
-# Companies quoted on AIM throughout 2012-2016 that Yahoo still prices today, chosen by hand from the
-# AIM lists of the time (ADR 0020). No free list of AIM members in 2014 exists, so the treated group is
-# a survivor sample, as the control group is: both are today's companies.
-AIM_TICKERS = (
-    "ASC ABC JET2 JHD YOU NICL GBG MUL HCM YNGA RWS BREE BUR CRW AMS POLR SOM ACSO IGP BOTB CAML SAA IQE "
-    "ANP PHC TRCS EKF ITM GDR NWF HAT TFW SPSY AVCT SCLP TSTL GHH SNX HUW IOM TON CTO NTBR RST ASY WINK AFC "
-    "RKH PANR SOU CHAR BKY GGP HZM KWS BLV PLUS FDP CLIN EMIS SMS DTG LTG BVXP ZOO CNS CEPS MTEC PRV TET "
-    "DNL PHP GAMA NXT BMK MCB KMK SDX ECEL VCP CAU PMG MPL OTMP GRG ESC ATYM"
-).split()
-# Today's FTSE 350 members that were on AIM in 2012-2016: kept out of the control group.
-AIM_ALUMNI = set(AIM_TICKERS) | {"BOO", "FEVR", "HSW", "IPF", "SPT", "DPH", "BOWL", "JD", "PFD"}
+# Treated companies: on AIM in all five of the Exchange's lists, January 2012 to October 2016
+# (``lse``), with the names printed there; a validation check confirms each. Two lookups found them:
+# a first list of tickers, of which only these passed, and a Yahoo search of the 120 largest
+# operating companies on AIM throughout (February 2014 value; funds left out, as in the control group).
+# Companies Yahoo no longer prices are missing, so the treated group is a survivor sample, as the control group is.
+AIM_COMPANIES: dict[str, tuple[str, ...]] = {
+    "AMS": ("ADVANCED MEDICAL SOLUTIONS GROUP",),
+    "ANP": ("ANPARIO PLC",),
+    "ARBB": ("ARBUTHNOT BANKING GROUP PLC",),
+    "ASC": ("ASOS",),
+    "ASY": ("ANDREWS SYKES GROUP",),
+    "AVCT": ("AVACTA GROUP PLC",),
+    "BKY": ("BERKELEY RESOURCES LTD", "BERKELEY ENERGIA LTD"),
+    "BREE": ("BREEDON AGGREGATES LTD", "BREEDON GROUP PLC"),
+    "BRK": ("BROOKS MACDONALD GROUP",),
+    "CAML": ("CENTRAL ASIA METALS PLC",),
+    "CEPS": ("CEPS", "CEPS PLC"),
+    "CHAR": ("CHARIOT OIL & GAS LTD",),
+    "CHRT": ("COHORT",),
+    "CNS": ("CORERO NETWORK SECURITY PLC",),
+    "CRW": ("CRANEWARE PLC",),
+    "CVSG": ("CVS GROUP PLC",),
+    "DOTD": ("DOTDIGITAL GROUP PLC",),
+    "EAH": ("ECO ANIMAL HEALTH GROUP PLC",),
+    "EBQ": ("EBIQUITY PLC",),
+    "EKF": ("EKF DIAGNOSTICS HOLDINGS PLC",),
+    "GBG": ("GB GROUP",),
+    "GGP": ("GREATLAND GOLD PLC",),
+    "GHH": ("GOOCH & HOUSEGO PLC",),
+    "HCM": ("HUTCHISON CHINA MEDITECH",),
+    "HSP": ("HARGREAVES SERVICES",),
+    "IGP": ("INTERCEDE GROUP",),
+    "IOF": ("IOFINA PLC",),
+    "IOM": ("IOMART GROUP",),
+    "IQE": ("IQE PLC",),
+    "ITM": ("ITM POWER",),
+    "JDG": ("JUDGES SCIENTIFIC PLC",),
+    "JET2": ("DART GROUP PLC",),
+    "JHD": ("JAMES HALSTEAD",),
+    "JSG": ("JOHNSON SERVICE GROUP PLC",),
+    "LSC": ("LONDON SECURITY PLC",),
+    "MUL": ("MULBERRY GROUP",),
+    "NICL": ("NICHOLS",),
+    "NTBR": ("NORTHERN BEAR PLC",),
+    "OGN": ("ORIGIN ENTERPRISES PLC",),
+    "PAF": ("PAN AFRICAN RESOURCES PLC",),
+    "PANR": ("PANTHEON RESOURCES",),
+    "PMG": ("PARKMEAD GROUP(THE)",),
+    "POLR": ("POLAR CAPITAL HLDGS PLC",),
+    "RKH": ("ROCKHOPPER EXPLORATION",),
+    "RST": ("RESTORE PLC",),
+    "RWS": ("RWS HLDGS",),
+    "SAA": ("M&C SAATCHI",),
+    "SCLP": ("SCANCELL HLDGS PLC",),
+    "SOM": ("SOMERO ENTERPRISE INC",),
+    "SOU": ("SOUND OIL PLC", "SOUND ENERGY PLC"),
+    "SPSY": ("SPECTRA SYSTEMS CORP",),
+    "STAF": ("STAFFLINE GROUP PLC",),
+    "TFW": ("THORPE(F.W.)",),
+    "TRCS": ("TRACSIS PLC",),
+    "TRP": ("TOWER RESOURCES",),
+    "TSTL": ("TRISTEL",),
+    "VTU": ("VERTU MOTORS PLC",),
+    "WINK": ("M WINKWORTH PLC",),
+    "WYN": ("WYNNSTAY GROUP",),
+    "YNGA": ("YOUNG & CO'S BREWERY",),
+    "YOU": ("YOUGOV",),
+    "ZAM": ("ZAMBEEF PRODUCTS",),
+    "ZOO": ("ZOO DIGITAL GROUP PLC",),
+}
+AIM_TICKERS = tuple(AIM_COMPANIES)
+# Today's FTSE 350 members on AIM in any of the five lists (``lse.ever_on_aim``, checked in
+# validation): kept out of the control group.
+FTSE350_ON_AIM = {"ITH", "ASC", "ATYM", "BREE", "CWR", "CVSG", "GAMA", "DATA", "JSG", "OCI", "PAF", "PTEC", "PLUS", "SRE", "YNGA"}
+AIM_ALUMNI = set(AIM_TICKERS) | FTSE350_ON_AIM
 # Funds pay stamp duty too, but their liquidity has little to do with a company's
 FUND_SECTORS = ("Investment Trusts", "Equity Investments", "Collective Investments", "Closed End")
 EVENT_FILE = "yahoo_aim_event.csv"
