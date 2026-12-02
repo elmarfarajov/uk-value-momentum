@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ukfactors"
-version = "0.12.0"
+version = "0.12.1"
 description = "Value and momentum in the UK stock market, 1972-2026: factors, crashes, costs, short sellers and the stamp-duty natural experiment."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,7 +21,7 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Typing :: Typed",
 ]
-dependencies = ["numpy>=2.0", "scipy>=1.13", "pandas>=2.2.2", "matplotlib>=3.9", "openpyxl>=3.1", "requests>=2.31", "yfinance>=0.2.54", "lxml>=5.0"]
+dependencies = ["numpy>=2.0", "scipy>=1.13", "pandas>=2.2.2", "matplotlib>=3.9", "openpyxl>=3.1", "xlrd>=2.0", "requests>=2.31", "yfinance>=0.2.54", "lxml>=5.0"]
 
 [project.urls]
 Repository = "https://github.com/elmarfarajov/uk-value-momentum"
@@ -84,7 +84,7 @@ warn_return_any = false
 files = ["src/ukfactors"]
 
 [[tool.mypy.overrides]]
-module = ["scipy.*", "statsmodels.*", "yfinance.*", "openpyxl.*"]
+module = ["scipy.*", "statsmodels.*", "yfinance.*", "openpyxl.*", "xlrd.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

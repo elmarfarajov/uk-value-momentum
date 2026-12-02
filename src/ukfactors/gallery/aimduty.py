@@ -19,10 +19,12 @@ from ..data import yahoo
 from .style import PALETTE, caption, new_figure, tidy, title_block
 
 SRC = (
-    "58 AIM companies quoted throughout 2012-2016 and 184 main-market operating companies of today's FTSE 350 (survivor samples); "
+    "62 AIM companies on AIM in all five London Stock Exchange lists, Jan 2012-Oct 2016, and 181 main-market operating companies of today's FTSE 350 "
+    "(survivor samples); "
     "Yahoo Finance daily bars reduced to monthly measures. Standard errors clustered by company."
 )
-RESOURCES_AIM = {f"{t}.L" for t in "CAML RKH PANR SOU CHAR BKY GGP HZM KMK SDX".split()}
+# Treated companies in the Exchange's Mining or Oil & Gas Producers sectors in February 2014
+RESOURCES_AIM = {f"{t}.L" for t in "BKY CAML GGP PAF CHAR IOF PANR PMG RKH SOU TRP".split()}
 EVENTS = {
     "Budget announcement (20 Mar 2013)": A.ANNOUNCE,
     "ISA eligibility (5 Aug 2013)": A.ISA,
@@ -205,7 +207,7 @@ def event_study() -> Figure:
     fig = new_figure(14.5, 6.2)
     title_block(
         fig,
-        f"Event study: AIM's gap to the main market stood at {early:+.2f} log points in early 2010, then within ±{max(pre.abs().max(), post.abs().max()):.2f} from 2012 to mid-2016",
+        f"Event study: AIM's gap to the main market stood at {early:+.2f} log points in early 2010, then within ±{es.loc['2012Q1':'2016Q2', 'coef'].abs().max():.2f} from 2012 to mid-2016",
         f"AIM-minus-main difference in log value traded by quarter, relative to 2012 Q4, with company and month effects and 95% intervals clustered by company. "
         f"Mean coefficient 2012 Q1-2013 Q1 {pre.mean():+.2f}, 2014 Q3-2016 Q2 {post.mean():+.2f}. Dashed lines: announcement, ISA eligibility, abolition.",
     )
@@ -221,7 +223,7 @@ def amihud() -> Figure:
     fa, fz = _did("lamihud"), _did("zero")
     title_block(
         fig,
-        f"Price impact and stale prices did not improve either: Amihud {_pct(fa['did'][0])} (s.e. {fa['did'][1]:.2f} log), zero-return days {100 * fz['did'][0]:+.1f} points (s.e. {100 * fz['did'][1]:.1f})",
+        f"Amihud did not improve ({_pct(fa['did'][0])}, s.e. {fa['did'][1]:.2f} log); zero-return days fell {-100 * fz['did'][0]:.1f} points (s.e. {100 * fz['did'][1]:.1f}), in a drift from 2013",
         "Event studies by quarter, relative to 2012 Q4. Left: log Amihud illiquidity (mean |daily return| per £1 million traded). Right: share of days with no trade or no "
         "price change (Lesmond, Ogden and Trzcinka 1999). A lower value means a more liquid share.",
     )

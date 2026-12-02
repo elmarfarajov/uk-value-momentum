@@ -992,6 +992,24 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
             bool(err < 5e-4),
         )
 
+    def aim_groups_from_exchange_lists() -> Result:
+        from .data import lse, yahoo
+
+        files = [lse.FILE.format(date=d) for d in lse.SNAPSHOTS]
+        if not store.available(files + [yahoo.CONSTITUENTS_FILE]):
+            return "treated on AIM in all five LSE lists; no control on AIM in any", "no local data", "", None
+        lists = lse.load()
+        ok = lse.on_aim_throughout(lists, yahoo.AIM_COMPANIES)
+        c = yahoo.constituents()
+        ever = set(c.loc[lse.ever_on_aim(lists, c["company"]).to_numpy(), "ticker"].str.replace(".", "", regex=False))
+        wrong = sorted(ok.index[~ok]) + sorted(ever ^ yahoo.FTSE350_ON_AIM)
+        return (
+            "treated on AIM in all five LSE lists (Jan 2012 - Oct 2016); FTSE 350 members on AIM in any kept out",
+            f"{int(ok.sum())} of {len(ok)} treated confirmed; {len(ever)} FTSE 350 members on AIM",
+            ", ".join(wrong) or "none",
+            not wrong,
+        )
+
     add("Statistics", "Newey-West t against statsmodels", nw_vs_statsmodels)
     add("Statistics", "Sharpe ratio standard error (Lo 2002)", sharpe_se_monte_carlo)
     add("Statistics", "Stationary bootstrap coverage", bootstrap_coverage)
@@ -1044,6 +1062,7 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     add("AIM", "Event study equals differences of group means", event_study_identity)
     add("AIM", "Synthetic control finds an exact donor mix", synth_exact_donor)
     add("AIM", "Synthetic control recovers a planted effect", synth_planted_effect)
+    add("AIM", "Treated and control groups match the Exchange's lists", aim_groups_from_exchange_lists)
     add("Shorts", "Short interest from disclosures against a brute-force loop", short_interest_brute_force)
     add("Shorts", "Duplicates and same-day conflicts are cleaned", disclosure_cleaning)
     add("Shorts", "Portfolio returns by short interest against a loop", group_returns_brute_force)
