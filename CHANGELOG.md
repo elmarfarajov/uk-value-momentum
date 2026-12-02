@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.12.1: Corrections to Days 10-12
+
+### Fixed
+
+* **Day 10, the AIM treated group.**
+  * The list was written from memory, and 20 of its 63 priced companies did not belong. Next,
+    Greggs and four others were on the main market; others joined AIM during the window.
+  * Both groups now come from the London Stock Exchange's own lists of all companies, five Wayback
+    Machine copies from January 2012 to October 2016 (`ukfactors.data.lse`).
+  * `yahoo.AIM_COMPANIES` gives each of 63 treated tickers with the names printed in the lists.
+  * `yahoo.AIM_ALUMNI` keeps out the 15 FTSE 350 members found on AIM in any list.
+  * Every Day 10 result, chart and table was recomputed. The note opens with a correction.
+* **Day 11, FCA matching.**
+  * WH Smith (616 disclosures, the third most shorted company) and Eurowag were wrongly counted
+    as never shorted. Two aliases now match them, and every Day 11 number was recomputed.
+  * The claim that all unmatched companies had been checked by hand is replaced by a full search.
+  * The reporting threshold is corrected (0.2%, and 0.1% from 2020 to February 2024).
+* **Day 12, wording.**
+  * The event days were not chosen blind.
+  * The hindsight-beta comparisons were exploratory.
+* **Chart titles.** Two Day 10 titles are corrected: Amihud and zero-return days, and the event
+  study's range.
+
+### Added
+
+* A validation check that the AIM groups match the Exchange's lists (62 in all) and two tests.
+* `xlrd` as a dependency, to read the Exchange's `.xls` files.
+
 ## v0.12.0: Brexit, sterling and the gilt crisis (Day 12)
 
 ### Added

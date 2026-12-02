@@ -1,6 +1,21 @@
 # Short sellers: whom they short in the UK, and whether it pays
 
-*Day 11 of 15 · uk-value-momentum v0.11.0*
+*Day 11 of 15 · uk-value-momentum v0.11.0, corrected in v0.12.1*
+
+> **Correction (v0.12.1).** The first version said that every unmatched company had been checked
+> by hand and was not in the FCA's file under any spelling. That was not true: the search had
+> been partial, and its output was cut short.
+>
+> - **What a full search found.** WH Smith is in the file as "WH SMITH PLC", with 616 disclosures
+>   from 2012 to 2026. Eurowag is there once, as "W.A.G Payment Solutions".
+> - **What the error did.** Both had been counted as never shorted. WH Smith is in fact the third
+>   most shorted company in the sample (3.35% of its shares on average, 127 months).
+> - **What changed.** Two aliases now match them. Every number below is recomputed, and most moved
+>   by a few hundredths.
+> - **One finding changed.** Beside momentum, reversal and size, short interest's Fama-MacBeth
+>   slope to 2019 is now significant (t = 2.3, from 1.7).
+>
+> The rules on reporting thresholds are also corrected (section 1).
 
 ## Summary
 
@@ -27,15 +42,15 @@ Yahoo prices. It asks:
 Findings:
 
 1. **Short sellers short past losers.** In the bottom momentum decile, 54% of companies have a
-   public short and mean public short interest is 1.41% of shares. In the top decile it is 24% and
-   0.40%. Short interest falls almost monotonically across the ten deciles.
+   public short and mean public short interest is 1.43% of shares. In the top decile it is 25% and
+   0.42%. Short interest falls almost monotonically across the ten deciles.
 2. **They short cheap shares, not glamour.** By long-term reversal (the value stand-in of ADR
-   0015), 45% of the cheapest decile is shorted and 32% of the dearest. Mean short interest in the
-   cheapest decile is 1.12%, nearly twice the dearest's 0.58%. UK short sellers bet that cheap
+   0015), 45% of the cheapest decile is shorted and 33% of the dearest. Mean short interest in the
+   cheapest decile is 1.12%, nearly twice the dearest's 0.59%. UK short sellers bet that cheap
    shares are value traps.
 3. **Shorts sit in the middle of the size range.**
-   - Only 6% of the least traded and 13% of the most traded companies have a public short, against
-     42% in the middle decile. For the largest companies, 0.5% of the shares is too large a
+   - Only 7% of the least traded and 13% of the most traded companies have a public short, against
+     43% in the middle decile. For the largest companies, 0.5% of the shares is too large a
      position to reach.
    - By industry, consumer staples carry the most (1.07% of shares on average) and energy the least
      (0.25%).
@@ -46,29 +61,30 @@ Findings:
 
    | Public short interest | Return against no short (a year) | t |
    |---|---|---|
-   | 0.5-2% | −3.0% | −1.8 |
-   | 2-5% | −7.3% | −2.3 |
-   | over 5% | +10.0% | +1.6 |
+   | 0.5-2% | −3.1% | −1.8 |
+   | 2-5% | −7.4% | −2.4 |
+   | over 5% | +10.6% | +1.7 |
 
    The companies most heavily shorted beat the unshorted, though not significantly. This is the
    signature of crowded shorts and squeezes.
 6. **A linear slope misses it.** In Fama-MacBeth regressions short interest has no predictive power
-   on its own (t = −0.3) or beside momentum, reversal and size (t = 0.2). Its slope is positive to
-   2019 (t = 1.7) and negative from 2020 (t = −0.9).
+   on its own (t = −0.3) or beside momentum, reversal and size (t = 0.3) over the full sample.
+   Beside them its slope is positive to 2019 (t = 2.3) and negative from 2020 (t = −1.1). The
+   sign flips between halves, so it is not a stable signal.
 7. **The portfolio spread passes a placebo.** Shuffling the shorted flags across companies within
-   each month gives a spread of +0.0% ± 1.2% a year. The actual −3.1% is below 99.6% of 500
+   each month gives a spread of +0.0% ± 1.2% a year. The actual −3.1% is below 99.4% of 500
    shuffles.
 8. **The spread is not stable over time.**
 
    | Period | Shorted minus unshorted (a year) |
    |---|---|
-   | 2012-2016 | −3.1% |
-   | 2017-2019 | +1.4% |
+   | 2012-2016 | −2.8% |
+   | 2017-2019 | +1.5% |
    | 2020-2022 | −7.0% |
-   | 2023-2026 | −3.5% |
+   | 2023-2026 | −4.1% |
 
    Each period's interval spans zero.
-9. **A new short position follows a fall and precedes a drift.** Over 7,275 openings:
+9. **A new short position follows a fall and precedes a drift.** Over 7,359 openings:
    - In the nine days before the position date, the company falls 1.2% against the equal-weighted
      market.
    - It loses another 0.38% on the position date.
@@ -77,22 +93,22 @@ Findings:
    The drift is about a twentieth of a typical company's two-month volatility, but across thousands
    of events it is many standard errors from zero.
 10. **Closing a position is good news for a day.** The company gains 0.25% on the day a position
-    falls below 0.5%. By day 60 it has drifted to −0.36%.
+    falls below 0.5%. By day 60 it has drifted to −0.39%.
 11. **The first short seller in and one joining a crowd are followed by similar drifts:** −0.6% and
-    −0.7% after publication. Openings of 1% or more (102 events) have very wide intervals.
+    −0.7% after publication. Openings of 1% or more (107 events) have very wide intervals.
 12. **Shorted losers do worse than unshorted losers, but not reliably.**
-    - Within momentum's loser decile, shorted companies earn 9.7% a year and unshorted ones 14.2%:
-      a gap of −4.3% (t = −0.7).
-    - Shorted winners lag unshorted winners by 8.3% (t = −1.3).
+    - Within momentum's loser decile, shorted companies earn 9.6% a year and unshorted ones 14.9%:
+      a gap of −4.5% (t = −0.7).
+    - Shorted winners lag unshorted winners by 8.2% (t = −1.3).
     - In a survivor sample every loser looks good: the losers that are still in the FTSE 350
       recovered.
-13. **The industry is concentrated.** The ten largest holders carry 60% of disclosed short interest
-    on average (47-81% by month). Marshall Wace has disclosed positions in 159 of the 230 matched
+13. **The industry is concentrated.** The ten largest holders carry 59% of disclosed short interest
+    on average (47-81% by month). Marshall Wace has disclosed positions in 160 of the 232 matched
     companies.
 14. **Public shorting has cycles, and rose sharply before the regime changed.**
-    - The share of companies with a public short peaked at 36% in February 2019 and fell to 20% in
+    - The share of companies with a public short peaked at 37% in February 2019 and fell to 20% in
       July 2021.
-    - It reached 50% by June 2026. Open positions rose from 218 a month in 2025 to 397 in June 2026.
+    - It reached 51% by June 2026. Open positions rose from 221 a month in 2025 to 409 in June 2026.
     - Disclosures doubled from about 700 a month in 2025 to about 1,500 a month from March 2026.
 
 **The answer.**
@@ -110,8 +126,10 @@ Findings:
 
 **The rules.** Under the Short Selling Regulation (the EU's, kept in UK law after Brexit):
 
-- **Reporting.** A holder must notify the FCA of a net short position in a UK share of 0.1% of the
-  issued capital, and of each 0.1% step after that.
+- **Reporting.** A holder must notify the FCA of a net short position in a UK share once it reaches
+  0.2% of the issued capital, and at each 0.1% step after that. The threshold was 0.1% from spring
+  2020 until 5 February 2024 (Short Selling (Notification Thresholds) Regulations 2021, reversed
+  in 2023).
 - **Publication.** The FCA published a position once it reached 0.5%, at every 0.1% step from there,
   and when it fell back below 0.5%. Its spreadsheet keeps the history.
 - **Timing.** A position is reported by 15:30 on the next trading day. The position date (day 0)
@@ -135,30 +153,38 @@ figures by company, which this file does not contain (ADR 0021).
 
 The duplicates the press reported are rare in this vintage of the file.
 
-- **Extreme values.** The largest positions (16-49% of the shares) belong to two small oil
-  companies outside the FTSE 350: Asia Research and Capital Management in Premier Oil, and Anavio
-  Capital in Canadian Overseas Petroleum. They are real disclosures, and they are kept.
+- **Extreme values.** The largest positions (16-49% of the shares) are in small companies outside
+  the FTSE 350, among them Asia Research and Capital Management in Premier Oil and Anavio Capital
+  in Canadian Overseas Petroleum. They are real disclosures, and they are kept.
 - **Stale positions.** A stale position is one that a holder opened, never closed, and then stopped
   reporting altogether. There are 46, among them positions of funds that wound down, such as Odey
   Asset Management. They are ended the day after the holder's last disclosure in any share.
 
 **Short interest.** For each company and month end, short interest is the sum of the public
-positions open that day. It is a lower bound, because positions of 0.1-0.5% are reported to the
-FCA but not published. A company "has a public short" if at least one holder has a position of
+positions open that day. It is a lower bound, because positions between the reporting threshold and
+0.5% are reported to the FCA but not published. A company "has a public short" if at least one holder has a position of
 0.5% or more.
 
 **Matching.** The FCA lists issuers by legal name and ISIN; the FTSE 350 list (Wikipedia) has common
 names and tickers.
 
 - **Method.** Names are normalised: upper case, "&" as AND, punctuation removed, legal forms such as
-  PLC, P.L.C., "public limited company" and Group removed. Thirteen aliases cover the rest, for
-  example Sainsbury's to J Sainsbury and IAG to International Consolidated Airlines.
-- **Result.** 230 of the FTSE 350's companies are matched, with no ISIN matched twice.
-- **Unmatched companies.** Of the 29 operating companies not matched, a search of the FCA's names
-  finds none under any spelling, among them BP, Rank Group, Ithaca Energy, WHSmith and Airtel
-  Africa. They are counted as never publicly shorted.
-- **Errors.** The matching errors left are mostly renamed companies (Lion Finance, formerly Bank of
-  Georgia).
+  PLC, P.L.C., "public limited company" and Group removed. Fourteen aliases cover the rest, for
+  example Sainsbury's to J Sainsbury, IAG to International Consolidated Airlines and WHSmith to WH
+  Smith.
+- **Result.** 232 of the FTSE 350's companies are matched, with no ISIN matched twice.
+- **Unmatched companies.** 27 remain. Each was searched for in the FCA's names by its distinctive
+  words, with the full output read.
+  - **Not found.** Thirteen companies have no name in the file under any spelling tried, among
+    them BP, 3i, Rank Group, RHI Magnesita, Ithaca Energy and Airtel Africa.
+  - **Funds.** Eleven are investment trusts and funds that the sector filter does not catch, such
+    as Pershing Square and 3i Infrastructure.
+  - **Earlier listings.** Three appear only under earlier listings with other ISINs: Shawbrook
+    Group (3 disclosures, 2017), BGEO Group (2, 2013, a predecessor of Lion Finance) and Pollen
+    Street Secured Lending (4, 2020). Pollen Street is probably the same company under its earlier
+    name; it is left unmatched, which affects at most a week of 2020.
+
+  The unmatched companies are counted as never publicly shorted.
 
 **Returns.** Monthly returns are Day 2's cleaned month-end closes. Daily returns are Yahoo adjusted
 closes from June 2012, and a daily move above 50% is treated as a bad tick. Both are for today's
@@ -228,16 +254,16 @@ the company has a public short, and each part's equal-weighted next-month return
 
 | Year | Share with a public short | Mean short interest (% of shares) | Positions open |
 |---|---|---|---|
-| 2013 | 19% | 0.35 | 88 |
-| 2015 | 24% | 0.50 | 130 |
-| 2017 | 29% | 0.72 | 186 |
+| 2013 | 19% | 0.40 | 96 |
+| 2015 | 24% | 0.53 | 137 |
+| 2017 | 29% | 0.72 | 188 |
 | 2019 | 34% | 0.78 | 205 |
 | 2020 | 27% | 0.52 | 144 |
 | 2021 | 22% | 0.28 | 92 |
-| 2022 | 27% | 0.44 | 134 |
-| 2024 | 29% | 0.44 | 135 |
-| 2025 | 39% | 0.65 | 212 |
-| 2026 (to June) | 48% | 1.15 | 353 |
+| 2022 | 27% | 0.44 | 135 |
+| 2024 | 29% | 0.44 | 136 |
+| 2025 | 39% | 0.66 | 214 |
+| 2026 (to June) | 49% | 1.18 | 364 |
 
 *Table 3. Public short interest in the FTSE 350 operating companies, yearly averages of month ends.*
 
@@ -256,10 +282,10 @@ regime is one possibility; this note does not test it.
 
 | Decile | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Momentum: share shorted | 54% | 43% | 36% | 32% | 28% | 28% | 24% | 25% | 23% | 24% |
-| Momentum: mean SI (%) | 1.41 | 0.99 | 0.75 | 0.59 | 0.50 | 0.47 | 0.38 | 0.41 | 0.36 | 0.40 |
-| Reversal: share shorted | 32% | 28% | 28% | 27% | 26% | 27% | 30% | 34% | 40% | 45% |
-| Reversal: mean SI (%) | 0.58 | 0.46 | 0.40 | 0.41 | 0.45 | 0.51 | 0.53 | 0.71 | 1.06 | 1.12 |
+| Momentum: share shorted | 54% | 43% | 36% | 32% | 29% | 28% | 25% | 25% | 24% | 25% |
+| Momentum: mean SI (%) | 1.43 | 0.99 | 0.75 | 0.59 | 0.50 | 0.50 | 0.39 | 0.43 | 0.40 | 0.42 |
+| Reversal: share shorted | 33% | 29% | 28% | 27% | 27% | 28% | 31% | 35% | 41% | 45% |
+| Reversal: mean SI (%) | 0.59 | 0.48 | 0.42 | 0.44 | 0.46 | 0.54 | 0.54 | 0.72 | 1.06 | 1.12 |
 
 *Table 4. Short interest by decile. Momentum decile 1 holds past losers; reversal decile 10 holds
 the cheapest companies (the largest five-year losers).*
@@ -290,6 +316,7 @@ The momentum and reversal signals overlap, and both readings are probably partly
 |---|---|---|
 | Ocado Group | 6.18 | 159 |
 | Sainsbury's | 5.89 | 164 |
+| WHSmith | 3.35 | 127 |
 | Weir | 3.33 | 127 |
 | Ashmore Group | 3.24 | 151 |
 | Pets at Home | 3.12 | 127 |
@@ -302,15 +329,14 @@ The momentum and reversal signals overlap, and both readings are probably partly
 | Lancashire Holdings | 2.42 | 105 |
 | Pearson | 2.35 | 111 |
 | Greencore | 2.31 | 122 |
-| Anglo American | 1.99 | 87 |
 
 *Table 5. The most shorted FTSE 350 operating companies, November 2012-June 2026.*
 
 The list is a portrait of the bets. It is dominated by:
 
-- **Retail and food** disrupted by online competition and price wars: Ocado, Sainsbury's, M&S,
-  ASOS, Pets at Home, Kingfisher, Domino's;
-- **cyclicals:** Weir, Anglo American;
+- **Retail and food** disrupted by online competition and price wars: Ocado, Sainsbury's, WHSmith,
+  M&S, ASOS, Pets at Home, Kingfisher, Domino's;
+- **a cyclical:** Weir;
 - **a fund manager hit by emerging-market outflows:** Ashmore;
 - **a challenger bank that nearly failed:** Metro Bank.
 
@@ -320,24 +346,24 @@ The list is a portrait of the bets. It is dominated by:
 
 | Group | Mean return (a year) | Spread against none | t | Alpha on the market | t |
 |---|---|---|---|---|---|
-| None | 10.5% | | | | |
-| 0.5-2% | 7.5% | −3.0% | −1.8 | −4.5% | −2.7 |
-| 2-5% | 3.3% | −7.3% | −2.3 | −9.8% | −3.2 |
-| Over 5% | 21.3% | +10.0% | 1.6 | +4.8% | 0.8 |
+| None | 10.6% | | | | |
+| 0.5-2% | 7.5% | −3.1% | −1.8 | −4.6% | −2.7 |
+| 2-5% | 3.2% | −7.4% | −2.4 | −9.9% | −3.3 |
+| Over 5% | 22.5% | +10.6% | 1.7 | +5.0% | 0.9 |
 | Any public short | | −3.1% | −1.7 | −5.0% | −3.0 |
 
 *Table 6. Equal-weighted next-month returns by public short interest, December 2012-July 2026.
-Spreads and alphas are annualised; Newey-West t. The over-5% group counts 121 months.*
+Spreads and alphas are annualised; Newey-West t. The over-5% group counts 131 months.*
 
 **Moderate short interest.** Companies with a moderate public short interest earned 3-7 points a
 year less than unshorted companies. Their alphas on the market are larger in magnitude than the raw
 spreads: shorted companies carry more market risk, so a market-adjusted comparison widens the gap.
 
-**The over-5% group.** It reverses. It holds a median of four companies a month, most often
-Sainsbury's (86 months), Ocado (75), ASOS (45) and Kingfisher (41). Their returns are dominated by large rallies, and a
+**The over-5% group.** It reverses. It holds a median of five companies a month, most often
+Sainsbury's (86 months), Ocado (75), WHSmith (46) and ASOS (45). Their returns are dominated by large rallies, and a
 heavily shorted company that rallies is the short sellers' worst case.
 
-- **Squeezes.** The +10% is not significant, but it is the right sign for squeezes and crowded
+- **Squeezes.** The +10.6% is not significant, but it is the right sign for squeezes and crowded
   exits.
 - **Limits to arbitrage.** It is consistent with evidence that the most crowded shorts are the
   costliest to hold (Engelberg, Reed and Ringgenberg 2018).
@@ -346,16 +372,18 @@ heavily shorted company that rallies is the short sellers' worst case.
 
 | Predictor | Full sample: slope | t | To 2019: t | From 2020: t |
 |---|---|---|---|---|
-| Short interest (alone) | −0.03% | −0.3 | 0.4 | −0.8 |
-| Short interest | +0.02% | 0.2 | 1.7 | −0.9 |
+| Short interest (alone) | −0.02% | −0.3 | 0.8 | −0.9 |
+| Short interest | +0.02% | 0.3 | 2.3 | −1.1 |
 | Momentum 12-1 | +0.07% | 0.5 | 1.7 | −0.6 |
-| Long-term reversal | +0.07% | 0.6 | 0.4 | 0.5 |
+| Long-term reversal | +0.07% | 0.6 | 0.4 | 0.6 |
 | Log value traded | −0.37% | −4.8 | −4.0 | −3.0 |
 
 *Table 7. Fama-MacBeth slopes: monthly return per cross-sectional standard deviation of each
 predictor. 163 months (84 to 2019, 79 from 2020).*
 
-The regressions find nothing in short interest.
+Over the full sample the regressions find nothing in short interest. The one significant
+slope, beside the other predictors to 2019 (t = 2.3), is positive, the opposite of the portfolio
+spread, and it turns negative from 2020.
 
 - **Why the slope is flat.** The relation in the portfolios is non-monotone: down from zero to 2-5%,
   then up beyond 5%. Most companies have zero public short interest, so a single linear slope
@@ -367,7 +395,7 @@ The regressions find nothing in short interest.
 ![Placebo and periods](../images/sh-placebo.png)
 
 The placebo puts the portfolio result in context. Shuffled flags give a spread of +0.0% with a
-standard deviation of 1.2% a year, and the actual −3.1% is below 99.6% of 500 shuffles. That is a
+standard deviation of 1.2% a year, and the actual −3.1% is below 99.4% of 500 shuffles. That is a
 cleaner test than the t-statistic of −1.7, because it holds fixed each month's number of shorted
 companies and the cross-section of returns.
 
@@ -380,12 +408,12 @@ excludes zero. The evidence is real but modest.
 
 | Day | −10 | −1 | 0 | 1 | 5 | 20 | 60 |
 |---|---|---|---|---|---|---|---|
-| Openings (7,275) | +1.17% | 0 | −0.38% | −0.45% | −0.72% | −0.88% | −1.14% |
-| Closings (6,881) | +0.05% | 0 | +0.25% | +0.22% | +0.08% | −0.00% | −0.36% |
-| Openings, first in (2,209) | +0.66% | 0 | −0.42% | −0.46% | −0.63% | −0.67% | −1.07% |
-| Openings, joining (5,066) | +1.40% | 0 | −0.36% | −0.45% | −0.76% | −0.98% | −1.18% |
-| Openings of 1% or more (102) | +0.58% | 0 | −0.57% | −0.91% | −1.47% | +0.41% | −0.74% |
-| Openings below 1% (7,173) | +1.18% | 0 | −0.37% | −0.45% | −0.71% | −0.90% | −1.15% |
+| Openings (7,359) | +1.19% | 0 | −0.38% | −0.45% | −0.71% | −0.86% | −1.15% |
+| Closings (6,953) | +0.07% | 0 | +0.25% | +0.22% | +0.08% | −0.01% | −0.39% |
+| Openings, first in (2,227) | +0.67% | 0 | −0.42% | −0.45% | −0.61% | −0.63% | −1.05% |
+| Openings, joining (5,132) | +1.41% | 0 | −0.37% | −0.45% | −0.76% | −0.97% | −1.20% |
+| Openings of 1% or more (107) | +0.67% | 0 | −0.50% | −0.84% | −1.34% | +0.67% | −0.60% |
+| Openings below 1% (7,252) | +1.19% | 0 | −0.38% | −0.45% | −0.70% | −0.89% | −1.16% |
 
 *Table 8. Mean cumulative abnormal return against the equal-weighted universe, zero at day −1. A
 positive value at day −10 means the company fell over days −9 to −1.*
@@ -409,7 +437,7 @@ nothing after.
 joining others makes little difference after publication: −0.6% and −0.7%. The joiners arrive
 after a larger fall (1.4% over the nine days before, against 0.7%). The crowd follows the price.
 
-**Large openings.** The 102 openings of 1% or more fall faster in the first week (−1.5% by day 5)
+**Large openings.** The 107 openings of 1% or more fall faster in the first week (−1.3% by day 5)
 but have intervals too wide to say more.
 
 ## 6. Momentum's short leg
@@ -418,21 +446,21 @@ but have intervals too wide to say more.
 
 | Group | Mean return (a year) |
 |---|---|
-| Losers, not shorted | 14.2% |
-| Losers, shorted | 9.7% |
-| Winners, not shorted | 20.4% |
-| Winners, shorted | 13.2% |
+| Losers, not shorted | 14.9% |
+| Losers, shorted | 9.6% |
+| Winners, not shorted | 20.5% |
+| Winners, shorted | 13.3% |
 
 *Table 9. Momentum's bottom and top deciles split by public short interest.*
 
 **Within each decile, shorted companies earn less.**
 
-- Shorted losers trail unshorted losers by 4.3% a year (t = −0.7).
-- Shorted winners trail unshorted winners by 8.3% (t = −1.3).
+- Shorted losers trail unshorted losers by 4.5% a year (t = −0.7).
+- Shorted winners trail unshorted winners by 8.2% (t = −1.3).
 
 Both gaps have the expected sign, and neither is reliable.
 
-**The survivor sample shows itself clearly here.** Every loser group earned 10-14% a year, because
+**The survivor sample shows itself clearly here.** Every loser group earned 10-15% a year, because
 the losers that are still in today's FTSE 350 are the ones that recovered. Momentum's true short
 leg, with the failures, would look very different.
 
@@ -446,12 +474,12 @@ an informed trade.
 
 Short selling in UK equities is an industry of a few large firms.
 
-- **Concentration.** The ten largest holders carry 60% of all public short interest in the matched
+- **Concentration.** The ten largest holders carry 59% of all public short interest in the matched
   companies on average, and between 47% and 81% month by month.
 - **Breadth.** Marshall Wace, GLG, BlackRock, Millennium, Citadel, WorldQuant, Qube and AQR have
-  each disclosed positions in 77 to 159 of the 230 companies. Many of these are systematic or
+  each disclosed positions in 78 to 160 of the 232 companies. Many of these are systematic or
   multi-manager funds, whose shorts are as likely to be factor exposures as views on one company.
-- **Over time.** The top-ten share was lowest in February 2018 (47%) and highest in September 2024
+- **Over time.** The top-ten share was lowest in January 2017 (47%) and highest in September 2024
   (81%). It rose from 2021 as the number of holders fell, and eased as new holders came in during
   2025-2026.
 
@@ -466,12 +494,12 @@ with momentum's losers. Short interest is then partly the factor itself, not a s
   before they collapsed. Peak public short interest was 25% of the shares in Carillion, 14% in
   Cineworld, 10% in Thomas Cook and 6% in NMC Health. The results understate whatever skill short
   sellers have.
-- **A lower bound on short interest.** Positions of 0.1-0.5% are not published. Funds bunch just
+- **A lower bound on short interest.** Positions below 0.5% are not published. Funds bunch just
   below the 0.5% threshold to avoid disclosure (Jank, Roling and Smajlbegovic 2021). Short interest from securities
   lending data would be fuller, but it is not free.
 - **Names, not identifiers.** The match is by name. An error would wrongly set a shorted company's
-  short interest to zero; the remaining unmatched companies were checked by hand against the FCA's
-  names.
+  short interest to zero, as it did for WH Smith in the first version. The remaining unmatched
+  companies were searched for in full (section 1).
 - **The new regime.** Individual disclosures end on 9 July 2026, so the experiment cannot continue
   on this file. The 2026 surge happened just before the change and should be read with that in
   mind.
