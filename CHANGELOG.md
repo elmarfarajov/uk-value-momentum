@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.13.0: Machine learning in the UK cross-section
+
+### Added
+
+* `ukfactors.ml`:
+  * twenty ranked price and trading signals;
+  * purged K-fold cross-validation with an embargo;
+  * six models (OLS-3, OLS, elastic net, random forest, LightGBM, a neural network) refitted every
+    December;
+  * out-of-sample R-squared, Diebold-Mariano tests, decile portfolios and TreeSHAP values;
+  * a stored walk-forward result keyed by the panel and settings, because the full run takes
+    about three hours.
+* `ukfactors.gallery.learning`: eleven charts.
+* The note [Machine learning in the UK cross-section](docs/notes/machine-learning-cross-section.md)
+  and ADR 0023.
+* Four validation checks (66 in all): a planted nonlinear signal, no look-ahead in the twenty
+  signals, purged-fold gaps, and Diebold-Mariano size. `tests/test_ml.py` has six tests.
+* `scikit-learn` and `lightgbm` as dependencies.
+
 ## v0.12.1: Corrections to Days 10-12
 
 ### Fixed

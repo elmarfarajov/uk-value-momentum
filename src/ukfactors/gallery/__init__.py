@@ -30,6 +30,7 @@ DAYS: dict[int, str] = {
     10: "The AIM stamp-duty experiment",
     11: "Short sellers",
     12: "Brexit, sterling and the gilt crisis",
+    13: "Machine learning in the UK cross-section",
 }
 RAW = ["aqr_vme_monthly.xlsx", "aqr_qmj_monthly.xlsx", "exeter_monthlyfactors.zip", "fred_uk_rate.csv", "fred_gbpusd.csv"]
 GILT = ["fred_gilt_yield.csv"]
@@ -72,6 +73,7 @@ def items() -> tuple[Item, ...]:
     from . import deepdive as d
     from . import foundation as f
     from . import industries as ind
+    from . import learning as ml
     from . import pricing as rp
     from . import quality as qv
     from . import shockwaves as sw
@@ -1312,6 +1314,94 @@ def items() -> tuple[Item, ...]:
             sw.event_tests,
             12,
             SH,
+        ),
+        Item(
+            "ml-purged-cv.png",
+            "Purged cross-validation",
+            "Which training months are dropped next to each validation fold.",
+            ml.purged_cv,
+            13,
+            (),
+        ),
+        Item(
+            "ml-oos-r2.png",
+            "Out-of-sample R-squared by model",
+            "Six models' cross-sectional R-squared with Diebold-Mariano tests against OLS-3.",
+            ml.oos_r2,
+            13,
+            L,
+        ),
+        Item(
+            "ml-r2-time.png",
+            "Predictability through time",
+            "Three-year rolling out-of-sample R-squared.",
+            ml.r2_time,
+            13,
+            L,
+        ),
+        Item(
+            "ml-deciles.png",
+            "Returns by forecast decile",
+            "Annualised next-month return of each decile of four models' forecasts.",
+            ml.decile_returns,
+            13,
+            L,
+        ),
+        Item(
+            "ml-cumulative.png",
+            "Long/short portfolios, gross",
+            "Growth of one pound in each model's top-minus-bottom decile portfolio.",
+            ml.cumulative,
+            13,
+            L,
+        ),
+        Item(
+            "ml-shap.png",
+            "What gradient boosting uses",
+            "TreeSHAP importance and contributions of the twenty signals.",
+            ml.shap_summary,
+            13,
+            L,
+        ),
+        Item(
+            "ml-mom-vol.png",
+            "Momentum and volatility together",
+            "Momentum's SHAP contribution and the whole forecast by momentum decile and volatility.",
+            ml.momentum_volatility,
+            13,
+            L,
+        ),
+        Item(
+            "ml-stability.png",
+            "Signal importance by year",
+            "Each signal's share of mean |SHAP| after each refit.",
+            ml.stability,
+            13,
+            L,
+        ),
+        Item(
+            "ml-turnover.png",
+            "Turnover and costs",
+            "Monthly turnover and annual trading costs of each model's portfolio.",
+            ml.turnover,
+            13,
+            L,
+        ),
+        Item(
+            "ml-net-sharpe.png",
+            "Sharpe ratios before and after costs",
+            "Gross and net Sharpe ratios of each long/short portfolio.",
+            ml.net_sharpe,
+            13,
+            L,
+        ),
+        Item(
+            "ml-vs-linear.png",
+            "Boosting against a linear model",
+            "Monthly returns of boosting against the elastic net, and the rolling difference.",
+            ml.ml_vs_linear,
+            13,
+            L,
         ),
     )
 

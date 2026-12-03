@@ -674,3 +674,49 @@ Every chart is rebuilt from source with `ukf gallery` after `ukf data fetch`.
 
 ![How event tests behave](images/bx-event-tests.png)
 
+## Day 13: Machine learning in the UK cross-section
+
+**Purged cross-validation** - Which training months are dropped next to each validation fold.
+
+![Purged cross-validation](images/ml-purged-cv.png)
+
+**Out-of-sample R-squared by model** - Six models' cross-sectional R-squared with Diebold-Mariano tests against OLS-3.
+
+![Out-of-sample R-squared by model](images/ml-oos-r2.png)
+
+**Predictability through time** - Three-year rolling out-of-sample R-squared.
+
+![Predictability through time](images/ml-r2-time.png)
+
+**Returns by forecast decile** - Annualised next-month return of each decile of four models' forecasts.
+
+![Returns by forecast decile](images/ml-deciles.png)
+
+**Long/short portfolios, gross** - Growth of one pound in each model's top-minus-bottom decile portfolio.
+
+![Long/short portfolios, gross](images/ml-cumulative.png)
+
+**What gradient boosting uses** - TreeSHAP importance and contributions of the twenty signals.
+
+![What gradient boosting uses](images/ml-shap.png)
+
+**Momentum and volatility together** - Momentum's SHAP contribution and the whole forecast by momentum decile and volatility.
+
+![Momentum and volatility together](images/ml-mom-vol.png)
+
+**Signal importance by year** - Each signal's share of mean |SHAP| after each refit.
+
+![Signal importance by year](images/ml-stability.png)
+
+**Turnover and costs** - Monthly turnover and annual trading costs of each model's portfolio.
+
+![Turnover and costs](images/ml-turnover.png)
+
+**Sharpe ratios before and after costs** - Gross and net Sharpe ratios of each long/short portfolio.
+
+![Sharpe ratios before and after costs](images/ml-net-sharpe.png)
+
+**Boosting against a linear model** - Monthly returns of boosting against the elastic net, and the rolling difference.
+
+![Boosting against a linear model](images/ml-vs-linear.png)
+

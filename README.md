@@ -233,6 +233,25 @@ Read the full note: [Short sellers](docs/notes/short-sellers.md) - 10 charts, 9 
 
 Read the full note: [Brexit, sterling and the gilt crisis](docs/notes/brexit-sterling-gilts.md) - 12 charts, 11 tables.
 
+## Day 13: machine learning in the UK cross-section
+
+* **No model beats a three-signal linear model with confidence.** Out-of-sample R-squared runs from
+  -0.07% (neural network) to 0.18% (random forest) a month against OLS-3's 0.10%. No
+  Diebold-Mariano |t| against OLS-3 exceeds 1.5.
+* **Twenty signals earn more gross, and costs take it back.** The decile long/short of every
+  twenty-signal model beats OLS-3 before costs (gross Sharpe 1.17-1.52 against 0.95, 2011-2026),
+  but those models trade 190-280% of the book a month. Net, the random forest leads (12.8% a year,
+  Sharpe 0.88, against OLS-3's 8.0%), but the gap's t is 1.3 and it is the best of six.
+* **Boosting leans on seasonality, last month's reversal and illiquidity** (13%, 13% and 11% of mean
+  |SHAP|). The illiquidity and size spreads on this survivor sample (9-13% a year) are far beyond
+  the survivorship-free UK size premium, so the models probably learn survivorship.
+* **Purged cross-validation, a planted-signal check and a look-ahead test** guard the design; the
+  planted check showed boosting gives a noise signal up to 8% of SHAP.
+
+![What boosting uses](docs/images/ml-shap.png)
+
+Read the full note: [Machine learning in the UK cross-section](docs/notes/machine-learning-cross-section.md) - 11 charts, 6 tables.
+
 ## Data, honestly
 
 No raw data is in this repository. AQR's, Exeter's and Yahoo's files are theirs to license.
