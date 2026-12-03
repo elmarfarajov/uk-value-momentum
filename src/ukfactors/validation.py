@@ -788,7 +788,7 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
         q = d["date"].dt.to_period("Q")
         m = d.groupby([q, "aim"])["y"].mean().unstack()
         gap = m[1.0] - m[0.0]
-        direct = gap - gap.loc[pd.Period("2010Q4", "Q")]  # type: ignore[call-overload]
+        direct = gap - float(gap.to_numpy()[list(gap.index).index(pd.Period("2010Q4", "Q"))])
         err = float(np.max(np.abs(es["coef"] - direct)))
         return "difference of group means by quarter, balanced panel", f"{len(es)} quarters", f"{err:.1e}", err < 1e-9
 
