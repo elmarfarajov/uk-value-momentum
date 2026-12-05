@@ -19,5 +19,5 @@ validation check or more, and decision records.
 | 11 | v0.11.0 | **Short sellers** ✅ | FCA net short position disclosures and momentum's short leg |
 | 12 | v0.12.0 | **Brexit, sterling and the gilt crisis** ✅ | Factor behaviour in 2016 and 2022 |
 | 13 | v0.13.0 | **Machine learning** ✅ | The UK cross-section with purged cross-validation and SHAP |
-| 14 | v0.14.0 | Combination and statistical rigour | Timing, multiple testing, the deflated Sharpe ratio, PBO |
+| 14 | v0.14.0 | **Combination and statistical rigour** ✅ | Timing, multiple testing, the deflated Sharpe ratio, PBO |
 | 15 | v1.0.0 | Platform and working paper | A 30-35 page working paper (PDF) and a reproducible pipeline |

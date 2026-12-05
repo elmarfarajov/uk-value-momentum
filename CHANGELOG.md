@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.14.0: Combination, timing and multiple testing
+
+### Added
+
+* `ukfactors.rigour`:
+  * out-of-sample factor combinations (equal weight, inverse volatility, equal risk contribution,
+    long-only maximum Sharpe on a Ledoit-Wolf covariance) and the in-sample frontier;
+  * volatility scaling, Ehsani-Linnainmaa factor momentum, a return-based value-spread proxy with
+    Campbell-Thompson out-of-sample R-squared;
+  * Bonferroni, Holm and Benjamini-Hochberg-Yekutieli adjustments, the deflated Sharpe ratio, PBO
+    by combinatorially symmetric cross-validation, White's reality check and Hansen's SPA.
+* `ukfactors.gallery.rigour`: eleven charts and a ledger of the project's 104 rebuildable
+  strategies.
+* The note [Combination, timing and multiple testing](docs/notes/combination-and-multiple-testing.md)
+  and ADR 0024.
+* Six validation checks (72 in all): the expected maximum Sharpe ratio against simulation, PBO on
+  noise and on a planted edge, reality-check and SPA size, equal risk contributions, adjustments
+  against statsmodels, and no look-ahead in the combination weights. `tests/test_rigour.py` has
+  seven tests.
+
 ## v0.13.0: Machine learning in the UK cross-section
 
 ### Added

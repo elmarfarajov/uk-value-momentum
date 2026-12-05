@@ -720,3 +720,49 @@ Every chart is rebuilt from source with `ukf gallery` after `ukf data fetch`.
 
 ![Boosting against a linear model](images/ml-vs-linear.png)
 
+## Day 14: Combination, timing and multiple testing
+
+**Combining six UK factors** - In-sample frontier against combinations re-estimated each month.
+
+![Combining six UK factors](images/rig-frontier.png)
+
+**The combinations over time** - Growth of one pound in each out-of-sample combination at 10% volatility.
+
+![The combinations over time](images/rig-combination.png)
+
+**How the factors move together** - Rolling three-year correlations between factors.
+
+![How the factors move together](images/rig-correlations.png)
+
+**Estimated weights** - Maximum-Sharpe and risk-parity weights through time.
+
+![Estimated weights](images/rig-weights.png)
+
+**Timing factors** - Volatility scaling and factor momentum against static holdings.
+
+![Timing factors](images/rig-timing.png)
+
+**Timing value with its spread** - A return-based value-spread proxy and out-of-sample forecasts of HML.
+
+![Timing value with its spread](images/rig-value-spread.png)
+
+**Every strategy in the project** - Newey-West t-statistics against the usual, Harvey-Liu-Zhu and Bonferroni thresholds.
+
+![Every strategy in the project](images/rig-tstats.png)
+
+**Deflated Sharpe ratios** - Probability that headline results beat the best of N worthless trials.
+
+![Deflated Sharpe ratios](images/rig-deflated.png)
+
+**Probability of backtest overfitting** - CSCV logit distributions for three strategy families.
+
+![Probability of backtest overfitting](images/rig-pbo.png)
+
+**In-sample winners out of sample** - In-sample against out-of-sample Sharpe of the chosen strategy across CSCV splits.
+
+![In-sample winners out of sample](images/rig-degradation.png)
+
+**White's reality check** - Bootstrap null of the best strategy's mean, with Hansen's SPA.
+
+![White's reality check](images/rig-reality.png)
+

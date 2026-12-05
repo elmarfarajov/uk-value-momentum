@@ -31,6 +31,7 @@ DAYS: dict[int, str] = {
     11: "Short sellers",
     12: "Brexit, sterling and the gilt crisis",
     13: "Machine learning in the UK cross-section",
+    14: "Combination, timing and multiple testing",
 }
 RAW = ["aqr_vme_monthly.xlsx", "aqr_qmj_monthly.xlsx", "exeter_monthlyfactors.zip", "fred_uk_rate.csv", "fred_gbpusd.csv"]
 GILT = ["fred_gilt_yield.csv"]
@@ -62,6 +63,8 @@ P = tuple(RAW + PORTS)
 L = tuple(RAW + STOCKS + LIQUIDITY)
 E = tuple(RAW + EVENT)
 F = tuple(RAW + STOCKS + LIQUIDITY + SHORTS)
+RG = tuple(RAW + GILT)
+RL = tuple(RAW + GILT + STOCKS + LIQUIDITY)
 SH = tuple(RAW + STOCKS + LIQUIDITY + ["yahoo_ftse350_daily.csv", "yahoo_uk_indices_daily.csv"])
 
 
@@ -76,6 +79,7 @@ def items() -> tuple[Item, ...]:
     from . import learning as ml
     from . import pricing as rp
     from . import quality as qv
+    from . import rigour as rg
     from . import shockwaves as sw
     from . import shortsellers as ss
     from . import trend as tr
@@ -1402,6 +1406,94 @@ def items() -> tuple[Item, ...]:
             ml.ml_vs_linear,
             13,
             L,
+        ),
+        Item(
+            "rig-frontier.png",
+            "Combining six UK factors",
+            "In-sample frontier against combinations re-estimated each month.",
+            rg.frontier,
+            14,
+            RG,
+        ),
+        Item(
+            "rig-combination.png",
+            "The combinations over time",
+            "Growth of one pound in each out-of-sample combination at 10% volatility.",
+            rg.combination,
+            14,
+            RG,
+        ),
+        Item(
+            "rig-correlations.png",
+            "How the factors move together",
+            "Rolling three-year correlations between factors.",
+            rg.correlations,
+            14,
+            RG,
+        ),
+        Item(
+            "rig-weights.png",
+            "Estimated weights",
+            "Maximum-Sharpe and risk-parity weights through time.",
+            rg.weights,
+            14,
+            RG,
+        ),
+        Item(
+            "rig-timing.png",
+            "Timing factors",
+            "Volatility scaling and factor momentum against static holdings.",
+            rg.timing,
+            14,
+            RG,
+        ),
+        Item(
+            "rig-value-spread.png",
+            "Timing value with its spread",
+            "A return-based value-spread proxy and out-of-sample forecasts of HML.",
+            rg.value_spread,
+            14,
+            RG,
+        ),
+        Item(
+            "rig-tstats.png",
+            "Every strategy in the project",
+            "Newey-West t-statistics against the usual, Harvey-Liu-Zhu and Bonferroni thresholds.",
+            rg.tstats,
+            14,
+            RL,
+        ),
+        Item(
+            "rig-deflated.png",
+            "Deflated Sharpe ratios",
+            "Probability that headline results beat the best of N worthless trials.",
+            rg.deflated,
+            14,
+            RL,
+        ),
+        Item(
+            "rig-pbo.png",
+            "Probability of backtest overfitting",
+            "CSCV logit distributions for three strategy families.",
+            rg.pbo,
+            14,
+            RL,
+        ),
+        Item(
+            "rig-degradation.png",
+            "In-sample winners out of sample",
+            "In-sample against out-of-sample Sharpe of the chosen strategy across CSCV splits.",
+            rg.degradation,
+            14,
+            RL,
+        ),
+        Item(
+            "rig-reality.png",
+            "White's reality check",
+            "Bootstrap null of the best strategy's mean, with Hansen's SPA.",
+            rg.reality,
+            14,
+            RL,
         ),
     )
 
