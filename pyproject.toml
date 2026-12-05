@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ukfactors"
-version = "0.12.1"
-description = "Value and momentum in the UK stock market, 1972-2026: factors, crashes, costs, short sellers and the stamp-duty natural experiment."
+version = "0.13.0"
+description = "Value and momentum in the UK stock market, 1972-2026: factors, crashes, costs, short sellers and the stamp-duty natural experiment, machine learning."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -21,7 +21,7 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Typing :: Typed",
 ]
-dependencies = ["numpy>=2.0", "scipy>=1.13", "pandas>=2.2.2", "matplotlib>=3.9", "openpyxl>=3.1", "xlrd>=2.0", "requests>=2.31", "yfinance>=0.2.54", "lxml>=5.0"]
+dependencies = ["numpy>=2.0", "scipy>=1.13", "pandas>=2.2.2", "matplotlib>=3.9", "openpyxl>=3.1", "xlrd>=2.0", "scikit-learn>=1.5", "lightgbm>=4.3", "requests>=2.31", "yfinance>=0.2.54", "lxml>=5.0"]
 
 [project.urls]
 Repository = "https://github.com/elmarfarajov/uk-value-momentum"
@@ -75,6 +75,7 @@ ignore = ["E731"]
 "src/ukfactors/pricing.py" = ["E501"]
 "src/ukfactors/gallery/costs.py" = ["E501"]
 "src/ukfactors/costs.py" = ["E501"]
+"src/ukfactors/gallery/learning.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.10"
@@ -84,12 +85,12 @@ warn_return_any = false
 files = ["src/ukfactors"]
 
 [[tool.mypy.overrides]]
-module = ["scipy.*", "statsmodels.*", "yfinance.*", "openpyxl.*", "xlrd.*"]
+module = ["scipy.*", "statsmodels.*", "yfinance.*", "openpyxl.*", "xlrd.*", "sklearn.*", "lightgbm.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 # the gallery draws with pandas and matplotlib objects whose stubs are looser than the code
-module = ["ukfactors.gallery.foundation", "ukfactors.gallery.deepdive", "ukfactors.gallery.anatomy", "ukfactors.gallery.industries", "ukfactors.gallery.trend", "ukfactors.gallery.valuedecade", "ukfactors.gallery.quality", "ukfactors.gallery.crashes", "ukfactors.gallery.pricing", "ukfactors.gallery.costs", "ukfactors.gallery.shortsellers", "ukfactors.gallery.shockwaves"]
+module = ["ukfactors.gallery.foundation", "ukfactors.gallery.deepdive", "ukfactors.gallery.anatomy", "ukfactors.gallery.industries", "ukfactors.gallery.trend", "ukfactors.gallery.valuedecade", "ukfactors.gallery.quality", "ukfactors.gallery.crashes", "ukfactors.gallery.pricing", "ukfactors.gallery.costs", "ukfactors.gallery.shortsellers", "ukfactors.gallery.shockwaves", "ukfactors.gallery.learning"]
 disallow_any_generics = false
 disable_error_code = ["operator", "str-bytes-safe", "call-overload", "arg-type", "union-attr", "index", "assignment"]
 

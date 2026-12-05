@@ -788,7 +788,7 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
         q = d["date"].dt.to_period("Q")
         m = d.groupby([q, "aim"])["y"].mean().unstack()
         gap = m[1.0] - m[0.0]
-        direct = gap - gap.loc[pd.Period("2010Q4", "Q")]  # type: ignore[call-overload]
+        direct = gap - float(gap.to_numpy()[list(gap.index).index(pd.Period("2010Q4", "Q"))])
         err = float(np.max(np.abs(es["coef"] - direct)))
         return "difference of group means by quarter, balanced panel", f"{len(es)} quarters", f"{err:.1e}", err < 1e-9
 
@@ -1010,6 +1010,90 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
             not wrong,
         )
 
+    def ml_planted_signal() -> Result:
+        from . import ml
+
+        data, truth = ml.synthetic(months=120 if fast else 168, stocks=150, noise=0.05)
+        s = ml.Settings(trees=50, rounds=(200,), nn_seeds=1, folds=3, first_test=2007)
+        wf = ml.walk_forward(data, s, [m for m in ml.specs(s) if m.name in ("OLS", "Gradient boosting")])
+        r2 = ml.r2_oos(wf.pred["y_dm"], wf.pred["Gradient boosting"])
+        lin = ml.r2_oos(wf.pred["y_dm"], wf.pred["OLS"])
+        share = ml.shap_share(wf.shap)
+        top = list(share.index[:2])
+        noise = share.drop(["mom_2_12", "r1", "mom_2_6", "vol_12"])
+        return (
+            f"planted U-shape in mom_2_12 and threshold in r1 ranked first; true R-squared {truth:.2%}",
+            f"boosting {r2:.2%}, OLS {lin:.2%}; top SHAP {', '.join(top)}; "
+            f"largest noise signal {noise.index[0]} {noise.iloc[0]:.0%}",
+            f"{r2 / truth:.0%} of the truth",
+            0.4 * truth < r2 <= truth and r2 > lin + 0.002 and set(top) == {"mom_2_12", "r1"},
+        )
+
+    def ml_signals_no_look_ahead() -> Result:
+        from . import ml
+
+        rng = np.random.default_rng(13)
+        idx = pd.date_range("2000-01-31", periods=72, freq="ME")
+        cols = [f"S{i}" for i in range(30)]
+        ret = pd.DataFrame(rng.normal(0.01, 0.08, (72, 30)), idx, cols)
+        liq = pd.DataFrame(
+            [{"date": d, "ticker": t, "value_gbp": float(rng.uniform(1e5, 1e7)), "ar": 0.01} for d in idx for t in cols]
+        )
+        group = pd.Series([["A", "B"][i % 2] for i in range(30)], cols)
+        worst = 0.0
+        for t in (40, 55, 70):
+            later = ret.copy()
+            later.iloc[t + 1 :] = rng.normal(0.0, 0.2, later.iloc[t + 1 :].shape)
+            liq2 = liq.copy()
+            liq2.loc[liq2["date"] > idx[t], "value_gbp"] *= 9
+            a, b = ml.features(ret, liq, group), ml.features(later, liq2, group)
+            worst = max(worst, max(float((a[k].iloc[t] - b[k].iloc[t]).abs().max()) for k in ml.FEATURES))
+        return (
+            "all twenty signals at month t after rewriting every later return and volume",
+            "t = 40, 55, 70",
+            f"{worst:.1e}",
+            worst < 1e-12,  # rounding only; a leak moves signals by about 1e-2
+        )
+
+    def ml_purged_folds() -> Result:
+        from . import ml
+
+        months = np.arange(150)
+        bad = 0
+        for tr, va in ml.purged_folds(months, k=5, purge=1, embargo=12):
+            near = (tr >= va[0] - 1) & (tr <= va[-1] + 12)
+            bad += int(near.sum())
+        cover = sorted(np.concatenate([v for _, v in ml.purged_folds(months)]).tolist()) == list(range(150))
+        return (
+            "no training month within 1 month before or 12 after a validation fold; folds cover every month",
+            "150 months, 5 folds",
+            f"{bad} violations",
+            bad == 0 and cover,
+        )
+
+    def dm_size() -> Result:
+        from . import ml
+
+        rng = np.random.default_rng(14)
+        sims, hits = (200 if fast else 600), 0
+        for _ in range(sims):
+            months, n = 200, 40
+            common = _ar1(months, 0.3, 0.0, 1.0, rng)  # equally good forecasts whose loss gap is autocorrelated
+            y = rng.normal(0, 1, (months, n))
+            e = rng.normal(0, 1, (months, n)) * np.exp(0.1 * common)[:, None]
+            f = rng.normal(0, 1, (months, n)) * np.exp(0.1 * _ar1(months, 0.3, 0.0, 1.0, rng))[:, None]
+            d = pd.DataFrame(
+                {"date": np.repeat(np.arange(months), n), "y_dm": y.ravel(), "a": (y - e).ravel(), "b": (y - f).ravel()}
+            )
+            hits += abs(ml.diebold_mariano(d, "a", "b")[1]) > 1.96
+        rate = hits / sims
+        return (
+            "two equally accurate forecasts, AR(1) loss gaps; nominal 5%",
+            f"{sims} samples",
+            f"rejection {100 * rate:.1f}%",
+            0.02 <= rate <= 0.09,
+        )
+
     add("Statistics", "Newey-West t against statsmodels", nw_vs_statsmodels)
     add("Statistics", "Sharpe ratio standard error (Lo 2002)", sharpe_se_monte_carlo)
     add("Statistics", "Stationary bootstrap coverage", bootstrap_coverage)
@@ -1072,6 +1156,10 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     add("Shocks", "Factor attribution adds up", shock_attribution_adds_up)
     add("Shocks", "Event tests: size under a shared shock", event_test_size)
     add("Shocks", "Brexit-day index returns as published", brexit_day_published)
+    add("Machine learning", "Boosting recovers a planted nonlinear signal", ml_planted_signal)
+    add("Machine learning", "Twenty signals use only data up to month t", ml_signals_no_look_ahead)
+    add("Machine learning", "Purged folds leave the purge and embargo gaps", ml_purged_folds)
+    add("Machine learning", "Diebold-Mariano test has the right size", dm_size)
     return pd.DataFrame([c.__dict__ for c in checks])
 
 
