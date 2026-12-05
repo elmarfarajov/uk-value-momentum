@@ -1052,7 +1052,7 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
             "all twenty signals at month t after rewriting every later return and volume",
             "t = 40, 55, 70",
             f"{worst:.1e}",
-            worst == 0.0,
+            worst < 1e-12,  # rounding only; a leak moves signals by about 1e-2
         )
 
     def ml_purged_folds() -> Result:
