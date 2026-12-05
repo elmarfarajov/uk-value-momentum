@@ -1228,8 +1228,10 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
         )
 
     def adjustments_vs_statsmodels() -> Result:
-        from statsmodels.stats.multitest import multipletests
-
+        try:
+            from statsmodels.stats.multitest import multipletests
+        except ImportError:  # statsmodels is a development extra, not a dependency of the wheel
+            return "Bonferroni, Holm and Benjamini-Yekutieli adjusted p-values", "needs statsmodels", "-", None
         from . import rigour
 
         rng = np.random.default_rng(144)
@@ -1264,7 +1266,7 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
             "combination weights up to month t+1 after rewriting every return after t",
             "all four methods",
             f"{worst:.1e}",
-            worst < 1e-9,
+            worst < 1e-6,  # optimiser and BLAS rounding only (1e-8 seen on Python 3.10); a leak moves weights by ~1e-1
         )
 
     add("Rigour", "Expected maximum Sharpe ratio matches simulation", dsr_expected_max)
