@@ -308,7 +308,7 @@ ones, also passing).
 | Check | Result |
 |---|---|
 | Boosting recovers a planted nonlinear signal | see below |
-| All twenty signals at month t are unchanged when every later return and volume is rewritten | difference 0 at t = 40, 55, 70 |
+| All twenty signals at month t are unchanged (to rounding, below 1e-12) when every later return and volume is rewritten | largest difference 0 locally, 1.8e-15 on Python 3.10 |
 | No training month within 1 month before or 12 after a validation fold; folds cover every month | 0 violations |
 | Diebold-Mariano test size: equally accurate forecasts with AR(1) loss gaps, nominal 5% | 6.2% rejection in 600 samples |
 
