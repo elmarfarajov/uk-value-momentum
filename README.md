@@ -252,6 +252,27 @@ Read the full note: [Brexit, sterling and the gilt crisis](docs/notes/brexit-ste
 
 Read the full note: [Machine learning in the UK cross-section](docs/notes/machine-learning-cross-section.md) - 11 charts, 6 tables.
 
+## Day 14: combination, timing and multiple testing
+
+* **Simple mixes beat optimised ones.** Out of sample, risk parity and equal weights on six UK
+  factors (HML, UMD, QMJ, SMB, MKT and Day 4's trend portfolio) reach Sharpe ratios of 1.39 and
+  1.33, 1998-2026. The best single factor reaches 0.73, and an estimated maximum-Sharpe portfolio
+  1.03.
+* **Timing mostly fails.** Volatility scaling lifts momentum's Sharpe ratio from 0.81 to 1.32 (t
+  6.5). Factor momentum earns 0.68 against 1.39 for holding the factors, and a return-based value
+  spread has negative out-of-sample R-squared.
+* **104 strategies from thirteen days.** 33 have |t| above 1.96, 19 clear Harvey-Liu-Zhu's 3.0
+  and 15 survive Holm.
+  * Deflated for 104 trials, UMD, the equal-weight mix and the best TSMOM variant pass at 95%.
+  * The best Day 2 J x K strategy (0.32) and Day 13's random forest after costs (0.81) do not.
+* **Probability of backtest overfitting:** 22% for the J x K grid, 4% for the TSMOM grid and 11%
+  for the Day 13 portfolios. White's reality check and Hansen's SPA reject for TSMOM and for the
+  Day 13 portfolios.
+
+![Every strategy in the project](docs/images/rig-tstats.png)
+
+Read the full note: [Combination, timing and multiple testing](docs/notes/combination-and-multiple-testing.md) - 11 charts, 9 tables.
+
 ## Data, honestly
 
 No raw data is in this repository. AQR's, Exeter's and Yahoo's files are theirs to license.

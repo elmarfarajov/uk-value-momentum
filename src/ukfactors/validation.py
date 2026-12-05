@@ -1160,6 +1160,119 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     add("Machine learning", "Twenty signals use only data up to month t", ml_signals_no_look_ahead)
     add("Machine learning", "Purged folds leave the purge and embargo gaps", ml_purged_folds)
     add("Machine learning", "Diebold-Mariano test has the right size", dm_size)
+
+    def dsr_expected_max() -> Result:
+        from . import rigour
+
+        rng = np.random.default_rng(140)
+        n, t, sims = 50, 240, (300 if fast else 1000)
+        best = [float(np.max((lambda x: x.mean(0) / x.std(0, ddof=1))(rng.normal(0, 1, (t, n))))) for _ in range(sims)]
+        sim, formula = float(np.mean(best)), rigour.expected_max_sharpe(n, 1 / (t - 1))
+        err = abs(formula / sim - 1)
+        return (
+            "expected best monthly Sharpe of 50 worthless strategies, 240 months: formula against simulation",
+            f"simulated {sim:.4f}",
+            f"formula {formula:.4f} ({err:.1%} apart)",
+            err < 0.05,
+        )
+
+    def pbo_noise_and_signal() -> Result:
+        from . import rigour
+
+        rng = np.random.default_rng(141)
+        noise = float(np.mean([rigour.cscv(rng.normal(0, 0.04, (320, 30)), blocks=8).pbo for _ in range(20)]))
+        m = rng.normal(0, 0.04, (320, 30))
+        m[:, 0] += 0.02  # one strategy with a Sharpe ratio of about 1.7
+        planted = rigour.cscv(m, blocks=10).pbo
+        return (
+            "CSCV on 30 strategies: pure noise (mean of 20 panels) and with one genuine edge",
+            "noise near 0.5, genuine edge near 0",
+            f"noise {noise:.2f}, planted {planted:.2f}",
+            0.4 < noise < 0.6 and planted < 0.05,
+        )
+
+    def reality_check_size() -> Result:
+        from . import rigour
+
+        rng = np.random.default_rng(142)
+        sims = 150 if fast else 400
+        white = spa = 0
+        for s in range(sims):
+            r = rigour.reality_check(rng.normal(0, 0.04, (240, 10)), reps=300, seed=s)
+            white += r.white_p < 0.05
+            spa += r.spa_p < 0.05
+        w, h = white / sims, spa / sims
+        return (
+            "rejections at 5% when ten strategies all have zero mean",
+            f"{sims} simulations, 240 months",
+            f"White {w:.1%}, Hansen SPA {h:.1%}",
+            0.01 <= w <= 0.10 and 0.01 <= h <= 0.12,  # SPA's studentised maximum runs a little over 5% in finite samples
+        )
+
+    def erc_equal_contributions() -> Result:
+        from . import rigour
+
+        rng = np.random.default_rng(143)
+        worst = 0.0
+        for _ in range(20):
+            a = rng.normal(0, 1, (6, 6))
+            cov = a @ a.T / 6 + np.diag(rng.uniform(0.01, 0.1, 6))
+            w = rigour.erc_weights(cov)
+            rc = w * (cov @ w) / (w @ cov @ w)
+            worst = max(worst, float(np.abs(rc - 1 / 6).max()))
+        return (
+            "risk contributions of equal-risk-contribution weights, 20 random covariances",
+            "1/6 each",
+            f"max error {worst:.1e}",
+            worst < 1e-4,
+        )
+
+    def adjustments_vs_statsmodels() -> Result:
+        from statsmodels.stats.multitest import multipletests
+
+        from . import rigour
+
+        rng = np.random.default_rng(144)
+        p = np.concatenate([rng.uniform(0, 0.01, 10), rng.uniform(0, 1, 90)])
+        ours = rigour.adjusted_pvalues(p)
+        err = max(
+            float(np.abs(ours["holm"] - multipletests(p, method="holm")[1]).max()),
+            float(np.abs(ours["bhy"] - multipletests(p, method="fdr_by")[1]).max()),
+            float(np.abs(ours["bonferroni"] - multipletests(p, method="bonferroni")[1]).max()),
+        )
+        return (
+            "Bonferroni, Holm and Benjamini-Yekutieli adjusted p-values",
+            "statsmodels multipletests",
+            f"max difference {err:.1e}",
+            err < 1e-12,
+        )
+
+    def combination_no_look_ahead() -> Result:
+        from . import rigour
+
+        rng = np.random.default_rng(145)
+        idx = pd.date_range("2000-01-31", periods=150, freq="ME")
+        r = pd.DataFrame(rng.normal(0.005, 0.04, (150, 4)), idx, list("ABCD"))
+        t = 100
+        later = r.copy()
+        later.iloc[t + 1 :] = rng.normal(0.05, 0.2, later.iloc[t + 1 :].shape)
+        worst = 0.0
+        for m in rigour.METHODS:
+            a, b = rigour.combine(r, m)[1], rigour.combine(later, m)[1]
+            worst = max(worst, float((a.loc[: idx[t + 1]] - b.loc[: idx[t + 1]]).abs().max().max()))
+        return (
+            "combination weights up to month t+1 after rewriting every return after t",
+            "all four methods",
+            f"{worst:.1e}",
+            worst < 1e-9,
+        )
+
+    add("Rigour", "Expected maximum Sharpe ratio matches simulation", dsr_expected_max)
+    add("Rigour", "PBO is near one half for noise and near zero for a real edge", pbo_noise_and_signal)
+    add("Rigour", "Reality check and SPA have the right size", reality_check_size)
+    add("Rigour", "Risk parity equalises risk contributions", erc_equal_contributions)
+    add("Rigour", "Multiple-testing adjustments against statsmodels", adjustments_vs_statsmodels)
+    add("Rigour", "Combination weights use only past returns", combination_no_look_ahead)
     return pd.DataFrame([c.__dict__ for c in checks])
 
 
