@@ -117,7 +117,7 @@ def tsmom(
     sig = signal(returns, lookback, kind, vol).shift(skip)
     weight = sig * (target / vol) if target is not None else sig
     weight = weight.where(vol.notna()) if target is not None else weight
-    held = sum(weight.shift(k) for k in range(1, hold + 1)) / hold
+    held = sum((weight.shift(k) for k in range(1, hold + 1)), weight.fillna(0.0) * 0.0) / hold
     out = held * returns
     out = out.where(held.notna())
     return Result(out.dropna(how="all"), held.dropna(how="all"))
