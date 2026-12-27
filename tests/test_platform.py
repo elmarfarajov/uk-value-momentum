@@ -194,6 +194,11 @@ def test_render_writes_a_pdf(tmp_path: Path) -> None:
     assert paper.page_count(out) == 3  # title, contents, body
 
 
+def test_figure_paths_allow_parentheses_in_captions() -> None:
+    md = "![Brexit (-7.2% FTSE 250) and gilts](../docs/images/a.png){width=0.8}\ntext ![not](b.png)\n"
+    assert paper.figure_paths(md) == ["../docs/images/a.png"]
+
+
 def test_the_working_paper_builds() -> None:
     pytest.importorskip("reportlab")
     source = Path(__file__).resolve().parents[1] / "paper" / "working-paper.md"
@@ -201,10 +206,10 @@ def test_the_working_paper_builds() -> None:
         pytest.skip("no paper source")
     _, story, n = paper.build_story(source.read_text(encoding="utf-8"), source.parent, 450.0)
     assert n.figure >= 12 and n.table >= 8 and n.section >= 8
-    for line in source.read_text(encoding="utf-8").splitlines():
-        if line.startswith("!["):
-            target = line[line.index("(") + 1 : line.index(")")]
-            assert (source.parent / target).exists(), target
+    targets = paper.figure_paths(source.read_text(encoding="utf-8"))
+    assert len(targets) == n.figure
+    for target in targets:
+        assert (source.parent / target).exists(), target
 
 
 # --- dashboard -----------------------------------------------------------------------------

@@ -79,6 +79,14 @@ def inline(text: str) -> str:
     return text
 
 
+FIGURE = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)(\{width=([\d.]+)\})?$")
+
+
+def figure_paths(md: str) -> list[str]:
+    """Image paths of the document's figures, as the typesetter reads them."""
+    return [m.group(2) for line in md.splitlines() if (m := FIGURE.match(line.strip()))]
+
+
 def page_count(pdf: Path) -> int:
     return len(re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes()))
 
@@ -268,7 +276,7 @@ def build_story(md: str, base: Path, width: float) -> tuple[Front, list[Any], Co
             story.append(KeepTogether(parts) if len(rows) < 26 else parts[-1])
             story.append(Spacer(1, 9))
             continue
-        elif m := re.match(r"^!\[([^\]]*)\]\(([^)]+)\)(\{width=([\d.]+)\})?$", s):
+        elif m := FIGURE.match(s):
             flush()
             n.figure += 1
             frac = float(m.group(4)) if m.group(4) else 1.0

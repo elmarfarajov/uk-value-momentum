@@ -1360,12 +1360,12 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     def paper_figures_are_gallery_charts() -> Result:
         from pathlib import Path
 
-        from . import gallery
+        from . import gallery, paper
 
         source = Path(__file__).resolve().parents[2] / "paper" / "working-paper.md"
         if not source.exists():
             return "figures cited in paper/working-paper.md", "paper source not installed", "-", None
-        cited = [ln.split("/")[-1].split(")")[0] for ln in source.read_text(encoding="utf-8").splitlines() if ln.startswith("![")]
+        cited = [Path(f).name for f in paper.figure_paths(source.read_text(encoding="utf-8"))]
         known = {i.filename for i in gallery.items()}
         missing = [c for c in cited if c not in known]
         return (
