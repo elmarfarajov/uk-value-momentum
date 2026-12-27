@@ -1316,17 +1316,18 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
             return "headline numbers quoted in the working paper", "needs the raw data", "-", None
         p = analysis_panel()
         s = explore.summary(p[["VAL", "MOM", "UMD", "HML", "QMJ"]])
+        v: dict[str, dict[str, float]] = s[["mean", "sharpe", "t_nw"]].astype(float).to_dict("index")
         mix = explore.mix(p, {"VAL": 0.5, "MOM": 0.5})
         got = {
-            "MOM mean 7.2%": (100 * s.loc["MOM", "mean"], 7.2, 0.05),
-            "MOM Sharpe 0.49": (s.loc["MOM", "sharpe"], 0.49, 0.005),
-            "MOM t 3.3": (s.loc["MOM", "t_nw"], 3.3, 0.05),
-            "VAL mean 3.0%": (100 * s.loc["VAL", "mean"], 3.0, 0.05),
-            "VAL Sharpe 0.21": (s.loc["VAL", "sharpe"], 0.21, 0.005),
-            "UMD mean 12.8%": (100 * s.loc["UMD", "mean"], 12.8, 0.05),
-            "UMD Sharpe 0.83": (s.loc["UMD", "sharpe"], 0.83, 0.005),
-            "UMD t 4.5": (s.loc["UMD", "t_nw"], 4.5, 0.05),
-            "HML Sharpe 0.49": (s.loc["HML", "sharpe"], 0.49, 0.005),
+            "MOM mean 7.2%": (100 * v["MOM"]["mean"], 7.2, 0.05),
+            "MOM Sharpe 0.49": (v["MOM"]["sharpe"], 0.49, 0.005),
+            "MOM t 3.3": (v["MOM"]["t_nw"], 3.3, 0.05),
+            "VAL mean 3.0%": (100 * v["VAL"]["mean"], 3.0, 0.05),
+            "VAL Sharpe 0.21": (v["VAL"]["sharpe"], 0.21, 0.005),
+            "UMD mean 12.8%": (100 * v["UMD"]["mean"], 12.8, 0.05),
+            "UMD Sharpe 0.83": (v["UMD"]["sharpe"], 0.83, 0.005),
+            "UMD t 4.5": (v["UMD"]["t_nw"], 4.5, 0.05),
+            "HML Sharpe 0.49": (v["HML"]["sharpe"], 0.49, 0.005),
             "VAL-MOM correlation -0.61": (float(p[["VAL", "MOM"]].dropna().corr().iloc[0, 1]), -0.61, 0.005),
             "50/50 mix Sharpe 0.86": (float(np.sqrt(12) * mix.mean() / mix.std()), 0.86, 0.005),
         }
