@@ -107,7 +107,7 @@ def _styles() -> dict[str, Any]:
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
     from reportlab.lib.styles import ParagraphStyle
 
-    base = ParagraphStyle("body", fontName=FONT, fontSize=9.8, leading=13.6, alignment=TA_JUSTIFY, spaceAfter=6)
+    base = ParagraphStyle("body", fontName=FONT, fontSize=10.6, leading=15.6, alignment=TA_JUSTIFY, spaceAfter=7)
     return {
         "body": base,
         "title": ParagraphStyle(
@@ -152,9 +152,15 @@ def _table(rows: list[list[str]], width: float, styles: dict[str, Any]) -> Any:
     rows = [r + [""] * (ncol - len(r)) for r in rows]
     lengths = [max(len(re.sub(r"[*`]", "", r[i])) for r in rows) + 2 for i in range(ncol)]
     total = sum(lengths)
-    col_widths = [width * max(n / total, 0.07) for n in lengths]
-    scale = width / sum(col_widths)
-    col_widths = [w * scale for w in col_widths]
+    # No column narrower than its longest word, so short columns never break inside a word.
+    words = [max((len(w) for r in rows for w in re.sub(r"[*`]", "", r[i]).split()), default=1) for i in range(ncol)]
+    floor = [min(5.6 * n + 10, width / 3) for n in words]
+    col_widths = [width * n / total for n in lengths]
+    fixed = [i for i in range(ncol) if col_widths[i] < floor[i]]
+    rest = [i for i in range(ncol) if i not in fixed]
+    free = width - sum(floor[i] for i in fixed)
+    rest_total = sum(lengths[i] for i in rest) or 1
+    col_widths = [floor[i] if i in fixed else free * lengths[i] / rest_total for i in range(ncol)]
     data = [[Paragraph(inline(c), styles["cellhead" if i == 0 else "cell"]) for c in r] for i, r in enumerate(rows)]
     t = Table(data, colWidths=col_widths, repeatRows=1, hAlign="LEFT")
     t.setStyle(
@@ -194,6 +200,7 @@ def build_story(md: str, base: Path, width: float) -> tuple[Front, list[Any], Co
     """The document as a list of reportlab flowables."""
     from reportlab.platypus import KeepTogether, PageBreak, Paragraph, Spacer
 
+    _fonts()  # paragraphs resolve bold and italic faces when they are built, not when drawn
     styles = _styles()
     front, lines = parse_front(md.splitlines())
     n = Counters()
@@ -264,7 +271,7 @@ def build_story(md: str, base: Path, width: float) -> tuple[Front, list[Any], Co
         elif m := re.match(r"^!\[([^\]]*)\]\(([^)]+)\)(\{width=([\d.]+)\})?$", s):
             flush()
             n.figure += 1
-            frac = float(m.group(4)) if m.group(4) else 0.9
+            frac = float(m.group(4)) if m.group(4) else 1.0
             story.append(_image(base / m.group(2), m.group(1), frac, width, n.figure, styles))
         elif s.startswith("$$") and s.endswith("$$") and len(s) > 4:
             flush()
