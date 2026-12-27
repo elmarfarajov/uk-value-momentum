@@ -1275,7 +1275,118 @@ def run_validation(fast: bool = False) -> pd.DataFrame:
     add("Rigour", "Risk parity equalises risk contributions", erc_equal_contributions)
     add("Rigour", "Multiple-testing adjustments against statsmodels", adjustments_vs_statsmodels)
     add("Rigour", "Combination weights use only past returns", combination_no_look_ahead)
+
+    def raw_files_match_records() -> Result:
+        from . import reproduce
+
+        raw = reproduce.raw_data()
+        if not raw:
+            return "SHA-256 recorded at download (data/raw/manifest.json)", "no recorded raw data", "-", None
+        bad = [n for n, e in raw.items() if not e["matches_record"]]
+        return (
+            "SHA-256 recorded at download (data/raw/manifest.json)",
+            f"{len(raw)} recorded files",
+            f"{len(bad)} differ" + (f": {', '.join(bad[:3])}" if bad else ""),
+            not bad,
+        )
+
+    def dashboard_matches_analysis() -> Result:
+        from . import explore
+
+        rng = np.random.default_rng(151)
+        idx = pd.date_range("1990-01-31", periods=300, freq="ME")
+        frame = pd.DataFrame(rng.standard_t(5, (300, 3)) * 0.03 + 0.004, idx, ["A", "B", "C"])
+        frame.iloc[:40, 1] = np.nan
+        ours = explore.summary(frame)
+        ref = stats.table(frame, reps=20)
+        worst = 0.0
+        for col in ("mean", "vol", "sharpe", "t_nw", "max_drawdown"):
+            worst = max(worst, float((ours[col].astype(float) - ref[col].astype(float)).abs().max()))
+        return (
+            "ukf stats (stats.table) on the same returns",
+            "mean, volatility, Sharpe, Newey-West t, drawdown",
+            f"max difference {worst:.1e}",
+            worst < 1e-10,
+        )
+
+    def paper_numbers_recomputed() -> Result:
+        from . import explore
+
+        if not store.available(["aqr_qmj_monthly.xlsx", "aqr_vme_monthly.xlsx", "fred_gbpusd.csv", "fred_uk_rate.csv"]):
+            return "headline numbers quoted in the working paper", "needs the raw data", "-", None
+        p = analysis_panel()
+        s = explore.summary(p[["VAL", "MOM", "UMD", "HML", "QMJ"]])
+        v: dict[str, dict[str, float]] = s[["mean", "sharpe", "t_nw"]].astype(float).to_dict("index")
+        mix = explore.mix(p, {"VAL": 0.5, "MOM": 0.5})
+        got = {
+            "MOM mean 7.2%": (100 * v["MOM"]["mean"], 7.2, 0.05),
+            "MOM Sharpe 0.49": (v["MOM"]["sharpe"], 0.49, 0.005),
+            "MOM t 3.3": (v["MOM"]["t_nw"], 3.3, 0.05),
+            "VAL mean 3.0%": (100 * v["VAL"]["mean"], 3.0, 0.05),
+            "VAL Sharpe 0.21": (v["VAL"]["sharpe"], 0.21, 0.005),
+            "UMD mean 12.8%": (100 * v["UMD"]["mean"], 12.8, 0.05),
+            "UMD Sharpe 0.83": (v["UMD"]["sharpe"], 0.83, 0.005),
+            "UMD t 4.5": (v["UMD"]["t_nw"], 4.5, 0.05),
+            "HML Sharpe 0.49": (v["HML"]["sharpe"], 0.49, 0.005),
+            "VAL-MOM correlation -0.61": (float(p[["VAL", "MOM"]].dropna().corr().iloc[0, 1]), -0.61, 0.005),
+            "50/50 mix Sharpe 0.86": (float(np.sqrt(12) * mix.mean() / mix.std()), 0.86, 0.005),
+        }
+        wrong = [k for k, (value, quoted, tol) in got.items() if abs(value - quoted) > tol + 1e-12]
+        return (
+            "headline numbers quoted in the working paper",
+            f"{len(got)} numbers recomputed from the panel",
+            "all round to the quoted value" if not wrong else "differ: " + "; ".join(wrong),
+            not wrong,
+        )
+
+    def manifest_comparison_detects_changes() -> Result:
+        import tempfile
+        from pathlib import Path
+
+        from . import reproduce
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("a.csv", "b.csv"):
+                (root / name).write_text(name, encoding="utf-8")
+                store.record(name, "local", root)
+            before = {"raw_data": reproduce.raw_data(root)}
+            same = reproduce.compare(before, {"raw_data": reproduce.raw_data(root)})
+            (root / "b.csv").write_text("edited", encoding="utf-8")
+            after = reproduce.compare(before, {"raw_data": reproduce.raw_data(root)})
+        ok = same == [] and after == ["raw file b.csv no longer matches its download record"]
+        return "an unchanged and an edited raw file", "two manifests compared", f"unchanged {len(same)} notes, edited {after}", ok
+
+    def paper_figures_are_gallery_charts() -> Result:
+        from pathlib import Path
+
+        from . import gallery, paper
+
+        source = Path(__file__).resolve().parents[2] / "paper" / "working-paper.md"
+        if not source.exists():
+            return "figures cited in paper/working-paper.md", "paper source not installed", "-", None
+        cited = [Path(f).name for f in paper.figure_paths(source.read_text(encoding="utf-8"))]
+        known = {i.filename for i in gallery.items()}
+        missing = [c for c in cited if c not in known]
+        return (
+            "figures cited in paper/working-paper.md",
+            f"{len(cited)} figures, gallery of {len(known)}",
+            "all are gallery charts" if not missing else f"not in gallery: {missing}",
+            bool(cited) and not missing,
+        )
+
+    add("Platform", "Raw files match their download records", raw_files_match_records)
+    add("Platform", "Dashboard summary equals the analysis tables", dashboard_matches_analysis)
+    add("Platform", "Paper's headline numbers are recomputed from data", paper_numbers_recomputed)
+    add("Platform", "Manifest comparison flags an edited raw file", manifest_comparison_detects_changes)
+    add("Platform", "Every paper figure is a rebuildable gallery chart", paper_figures_are_gallery_charts)
     return pd.DataFrame([c.__dict__ for c in checks])
+
+
+def analysis_panel() -> pd.DataFrame:
+    from . import panel
+
+    return panel.build()
 
 
 def to_markdown(results: pd.DataFrame) -> str:
@@ -1284,3 +1395,15 @@ def to_markdown(results: pd.DataFrame) -> str:
     for row in results.itertuples():
         lines.append(f"| {row.area} | {row.check} | {row.reference} | {row.result} | {row.error} | {row.status} |")
     return "\n".join(lines)
+
+
+def report(results: pd.DataFrame) -> str:
+    """The full VALIDATION.md text: a dated header and the results table."""
+    from datetime import datetime, timezone
+
+    header = (
+        "# Validation report\n\n"
+        f"Generated by `ukf validate` on {datetime.now(timezone.utc):%Y-%m-%d}. Every statistic and data step is held to an "
+        "independent method or a published number; checks that need the local raw data show SKIP where it is absent.\n\n"
+    )
+    return header + to_markdown(results) + "\n"

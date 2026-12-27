@@ -80,8 +80,8 @@ def test_every_chart_draws_from_synthetic_data(use_data: Path, tmp_path: Path, m
 def test_validation_without_data_skips_rather_than_fails(no_data: Path) -> None:
     results = run_validation(fast=True)
     assert set(results["status"]) <= {"PASS", "SKIP"}
-    assert (results["status"] == "SKIP").sum() == 9
-    assert (results["status"] == "PASS").sum() == 63
+    assert (results["status"] == "SKIP").sum() == 11  # nine data checks, plus raw records and paper numbers
+    assert (results["status"] == "PASS").sum() == 66
     md = to_markdown(results)
     assert md.count("\n") == len(results) + 1
 

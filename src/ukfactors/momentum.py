@@ -147,7 +147,7 @@ def overlapping(
         lr[m] = float(np.nanmean(lose_c))
         wml[m] = wr[m] - lr[m]
         uni[m] = _mean(rm, has_signal[m])
-        weights = sum(w[c] / w[c].sum() for c in cohorts) / k
+        weights: Array = np.sum([w[c] / w[c].sum() for c in cohorts], axis=0) / k
         if prev_weights is not None:
             turnover[m] = 0.5 * float(np.abs(weights - prev_weights).sum())
         prev_weights = weights
@@ -166,7 +166,7 @@ def overlapping(
     )
 
 
-def _mean(values: Array, mask: Array) -> float:
+def _mean(values: Array, mask: NDArray[np.bool_]) -> float:
     v = values[mask]
     v = v[np.isfinite(v)]
     return float(v.mean()) if v.size else float("nan")
@@ -365,7 +365,7 @@ def summary(series: pd.Series, market: pd.Series | None = None) -> dict[str, flo
         "sharpe": stats.annual_sharpe(v),
         "t_nw": stats.nw_tstat(v),
         "max_drawdown": stats.max_drawdown(v),
-        "skew": float(pd.Series(v).skew()),
+        "skew": float(np.asarray(pd.Series(v).skew(), dtype=np.float64)),
     }
     if market is not None:
         reg = analysis.regress(s, pd.DataFrame({"m": market}))
