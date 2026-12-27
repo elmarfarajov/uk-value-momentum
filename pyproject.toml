@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ukfactors"
-version = "0.14.0"
+version = "1.0.0"
 description = "Value and momentum in the UK stock market, 1972-2026: factors, crashes, costs, short sellers and the stamp-duty natural experiment, machine learning, combination and multiple testing."
 readme = "README.md"
 requires-python = ">=3.10"
