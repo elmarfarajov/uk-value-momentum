@@ -30,7 +30,7 @@ Changelog = "https://github.com/elmarfarajov/uk-value-momentum/blob/main/CHANGEL
 [project.optional-dependencies]
 paper = ["reportlab>=4.2"]
 dashboard = ["streamlit>=1.40"]
-dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff==0.16.8", "mypy>=1.10", "hypothesis>=6.100", "statsmodels>=0.14", "pandas-stubs", "types-requests", "build>=1.2", "twine>=5.0", "reportlab>=4.2", "streamlit>=1.40"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff==0.17.8", "mypy>=1.10", "hypothesis>=6.100", "statsmodels>=0.14", "pandas-stubs", "types-requests", "build>=1.2", "twine>=5.0", "reportlab>=4.2", "streamlit>=1.40"]
 
 [project.scripts]
 ukf = "ukfactors.cli:main"
