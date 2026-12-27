@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.0.0: Platform and working paper (Day 15)
+
+### Added
+
+* `ukf analyze` writes the factor summary to `docs/results`; `ukf reproduce` runs analyze,
+  validate and gallery and writes `docs/results/manifest.json` (hashes of raw files and outputs,
+  versions, git commit); `ukf reproduce --check OLD.json` names what changed.
+* `ukf dashboard`: a Streamlit app (factors, risk, mixes, gallery) on `ukfactors.explore`, whose
+  statistics are held to `stats.table` by a validation check.
+* `ukf paper`: a reportlab typesetter for the project's Markdown dialect, and the 30-page working
+  paper [paper/uk-value-momentum-working-paper.pdf](paper/uk-value-momentum-working-paper.pdf)
+  (15 sections, 3 appendices, 20 figures, 9 tables).
+* [Executive summary](docs/EXECUTIVE-SUMMARY.md), [twelve key figures](docs/KEY-FIGURES.md) and
+  ADR 0025.
+* Five validation checks (77 in all): raw files match their records, dashboard statistics match
+  the analysis, eleven of the paper's numbers recomputed, manifest comparison detects changes,
+  every paper figure is a gallery chart. `tests/test_platform.py` has seventeen tests.
+* `paper` and `dashboard` extras; CI uploads a coverage report.
+
+### Fixed
+
+* The dashboard's cache is keyed by the data directory, so a changed `UKF_DATA` cannot show stale
+  data.
+
 ## v0.14.0: Combination, timing and multiple testing
 
 ### Added

@@ -290,6 +290,16 @@ and SHA-256 in a manifest ([ADR 0001](docs/adr/0001-two-sources-kept-local.md)).
 The tests and CI never need these files: `tests/conftest.py` writes synthetic data in each
 source's own format. Validation checks that need the real data report SKIP without it.
 
+## Day 15: the platform and the working paper
+
+* **[Working paper (PDF, 30 pages)](paper/uk-value-momentum-working-paper.pdf)**: the fifteen days
+  as one argument, with 20 figures and 9 tables. Also an
+  [executive summary](docs/EXECUTIVE-SUMMARY.md) and the [twelve key figures](docs/KEY-FIGURES.md).
+* **One command reruns everything.** `ukf reproduce` rebuilds the results, the validation report and
+  the charts, and writes a manifest of hashes and versions; `--check` says what changed.
+* **A dashboard on the same functions.** `ukf dashboard` explores any factor, window or mix.
+* **77 validation checks**, including eleven of the paper's numbers recomputed from the data.
+
 ## Usage
 
 ```bash
@@ -299,6 +309,10 @@ ukf data list           # what is stored, with SHA-256
 ukf stats               # summary statistics of every UK factor, in sterling
 ukf validate --out docs/VALIDATION.md
 ukf gallery             # redraw every chart in docs/images
+ukf analyze             # factor summary into docs/results
+ukf reproduce           # all of the above, plus docs/results/manifest.json
+ukf paper               # typeset paper/working-paper.md to PDF (extra: paper)
+ukf dashboard           # interactive dashboard (extra: dashboard)
 ```
 
 ## Layout
@@ -313,10 +327,15 @@ src/ukfactors/
   momentum.py    J x K portfolios, event time, residual momentum, market states, seasonality, turnover
   sectors.py     ICB industries from free-text sector labels
   industry.py    industry portfolios, industry and industry-neutral momentum, Fama-MacBeth, lead-lag, placebo
-  validation.py  twenty-three checks against independent methods and published numbers
+  validation.py  77 checks against independent methods, published numbers and the paper
+  explore.py     the dashboard's statistics
+  dashboard.py   Streamlit app
+  reproduce.py   analyze, reproduce and the manifest
+  paper.py       Markdown-to-PDF typesetter
   gallery/       every chart, registered so the gallery page and the images cannot drift
 docs/notes/      one methodology note per day
 docs/adr/        architecture decision records
+paper/           the working paper, source and PDF
 ```
 
 ## Related work
